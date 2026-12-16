@@ -25,7 +25,7 @@ type MarketData = {
   summary: { variants: number; retailers: number; priced: number; points: number; date: string };
 };
 
-const tones: Record<string, string> = { nvidia: "#f6671b", amd: "#7854db", intel: "#178066" };
+const tones: Record<string, string> = { nvidia: "#6b9b3d", amd: "#c3545e", intel: "#3277ab" };
 const short = (chip: string) => chip.replace(/^(?:GeForce|Radeon) /i, "");
 const getLabel = (index: number, length: number) =>
   index === length - 1 ? "Từ " + index * 2 + " triệu" : index * 2 + " đến dưới " + (index + 1) * 2 + " triệu";
@@ -64,11 +64,11 @@ function Distribution({ prices }: Pick<MarketData, "prices">) {
           <svg width="100%" height="100%" viewBox="0 0 930 128" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id="db-stroke">
-                <stop stopColor="#4caa9b" /><stop offset=".45" stopColor="#ffab57" />
-                <stop offset=".7" stopColor="#fa7735" /><stop offset="1" stopColor="#ac93ff" />
+                <stop stopColor="#6c9eb9" /><stop offset=".45" stopColor="#8ebbd1" />
+                <stop offset=".7" stopColor="#b7deeb" /><stop offset="1" stopColor="#9ebcf2" />
               </linearGradient>
               <linearGradient id="db-fade" x2="0" y2="1">
-                <stop stopColor="#ef8653" stopOpacity=".25" /><stop offset="1" stopColor="#ef8653" stopOpacity="0"/>
+                <stop stopColor="#7cb8d8" stopOpacity=".25" /><stop offset="1" stopColor="#7cb8d8" stopOpacity="0"/>
               </linearGradient>
             </defs>
             {[0, 1, 2, 3, 4, 5, 6].map(i => <line key={i} x1={i * 5 * xStep} x2={i * 5 * xStep} y1="0" y2="126" stroke="#ffffff20" />)}
@@ -77,7 +77,7 @@ function Distribution({ prices }: Pick<MarketData, "prices">) {
             {points.map(([x, y], i) => <g key={i} opacity={i === selected ? 1 : .55}>
               {Array.from({length: 6}, (_, j) =>
                 <rect key={j} x={x - 11 + 4 * j} y={y} width="2" height={126-y} rx="1"
-                  fill={i === selected ? "#ff6d13" : i < 7 ? "#42a494" : i < 16 ? "#ef9a44" : i < 23 ? "#f4733b" : "#9d81ef"} />)}
+                  fill={i === selected ? "#b2def3" : i < 7 ? "#4f8ca9" : i < 16 ? "#649cba" : i < 23 ? "#7db1cc" : "#94b8dd"} />)}
             </g>)}
             <polyline points={graph} fill="none" stroke="url(#db-stroke)" strokeWidth="1.6" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
             <line x1={points[selected][0]} x2={points[selected][0]} y1="0" y2="126" stroke="#ffffffb0" strokeDasharray="4 3" />
