@@ -1,7 +1,7 @@
 import { getDb } from "./db";
 import { computeAiCapability, type AiCapability } from "../lib/ai";
 import { forecastGpu, type ForecastResult, type ForecastGpu } from "../lib/forecast";
-import { priceConfidence, freshness, vnDayKey, detectOutliers, median, priceStats } from "../lib/pricing";
+import { priceConfidence, freshness, vnDayKey, detectOutliers, priceStats, classifyPrice, computeMarketSnapshot } from "../lib/pricing";
 
 export interface VariantRow {
   id: number;
@@ -76,8 +76,6 @@ export interface VariantWithPrice extends VariantRow {
   imageSource: string | null;
 }
 
-const PRICE_FRESH_MS = 24 * 3600 * 1000;
-
 export function getAllVariants(): VariantRow[] {
   const db = getDb();
   return db
@@ -135,83 +133,150 @@ export function variantToForecast(v: VariantRow): ForecastResult {
   return forecastGpu(g);
 }
 
-function getMarketPrices(): Map<string, MarketPrice> {
-  const db = getDb();
-  const rows = db
-    .prepare(
-      `SELECT ms.variant_id as variantId, ms.condition, ms.median_price as medianPrice, ms.min_price as minPrice,
-              ms.max_price as maxPrice, ms.avg_price as avgPrice, ms.sample_count as sampleCount, ms.computed_at as computedAt,
-              ms.newest_observed_at as newestObservedAt
-       FROM market_snapshots ms WHERE ms.median_price IS NOT NULL`,
-    )
-    .all() as (Omit<MarketPrice, "confidence" | "freshness"> & { variantId: number; newestObservedAt: string | null })[];
-  const map = new Map<string, MarketPrice>();
-  const now = new Date();
-  for (const r of rows) {
-    // Dùng thời điểm quan sát giá hợp lệ gần nhất (price_updated_at), không phải last_seen_at của lần crawl.
-    const newest = r.newestObservedAt ?? r.computedAt;
-    const fr = freshness(newest, now);
-    // >72h: vô hiệu hoá khỏi giá thị trường hiện tại (collector có thể không chạy nhiều ngày)
-    if (fr === "stale") continue;
-    map.set(`${r.variantId}|${r.condition}`, {
-      condition: r.condition,
-      medianPrice: r.medianPrice,
-      minPrice: r.minPrice,
-      maxPrice: r.maxPrice,
-      avgPrice: r.avgPrice,
-      sampleCount: r.sampleCount,
-      computedAt: r.computedAt,
-      confidence: priceConfidence(r.sampleCount, newest, now),
-      freshness: fr,
-    });
+// Các bản RTX PRO 6000 Workstation 600 W không phải Max-Q 300 W. Không gán
+// lại mã trong lúc đọc: bỏ liên kết chưa xác minh khỏi cả giá, lịch sử và ảnh.
+const EXACT_EDITION = `(v.slug <> 'rtx-pro-6000-blackwell-max-q-workstation-edition-96gb'
+  OR lower(replace(replace(l.raw_title, '-', ''), ' ', '')) LIKE '%maxq%')`;
+
+// Ngoại lệ kiểm chứng trên chính trang sản phẩm, chỉ áp dụng cho hai lượt đo
+// 10:55–11:00 giờ VN ngày 16/12/2026. Không chặn quan sát mới ở cùng URL.
+const capturedRestrictions = new Map<string, "bundle" | "preorder">([
+  ["https://hacom.vn/card-man-hinh-gigabyte-aorus-geforce-rtx-5070-infinity-12gb-gddr7-vggi0745", "bundle"],
+  ["https://hacom.vn/card-man-hinh-nvidia-rtx-a5500-24gb-gddr6-leadtek", "preorder"],
+  ["https://hacom.vn/card-man-hinh-nvidia-rtx-5880-ada-48gb-gddr6", "preorder"],
+  ["https://hacom.vn/vga-leadtek-nvidia-rtx-pro-5000-48gb", "preorder"],
+  ["https://hacom.vn/card-man-hinh-leadtek-nvidia-rtx-pro-5000-blackwell-72gb-vgle0088", "preorder"],
+  ["https://hacom.vn/vga-leadtek-nvidia-rtx-pro-6000-96gb-max-q", "preorder"],
+]);
+
+function observedRestriction(url: string, observedAt: string) {
+  const observed = Date.parse(observedAt);
+  if (observed >= Date.UTC(2026, 11, 16, 3, 55) && observed < Date.UTC(2026, 11, 16, 4, 1)) {
+    return capturedRestrictions.get(url);
   }
-  return map;
+}
+
+// Ví dụ lỗi dính số GDDR7 vào giá 15.490.000 → 715.490.000.
+// Chỉ cách ly chênh lệch cực lớn; tuyệt đối không lấy giá gạch ngang thay giá bán.
+function inconsistentSale(sale: number | null, list: number | null) {
+  return sale != null && list != null && list > 0 && sale > list * 5;
+}
+
+// KCCShop trả đường dẫn /media/product/... theo website của nhà bán,
+// không phải đường dẫn trên máy chủ GPU Insights.
+function listingImageUrl(value: string | null, website: string): string | null {
+  if (!value?.trim()) return null;
+  try {
+    const url = new URL(value, website);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+type OfferRow = ListingDetail & { variantId: number; retailerId: number; condition: "new" | "used" | "refurbished" };
+
+/** Một nguồn cho số liệu, liên kết và trạng thái. Snapshot lưu sẵn có thể còn
+ * chứa giá bị loại hoặc đã cũ dù một nhà bán khác vừa được cập nhật. */
+function getCurrentMarket(variantId?: number) {
+  const now = new Date();
+  const rows = getDb().prepare(
+    `SELECT l.id, l.variant_id AS variantId, r.id AS retailerId, r.name AS retailerName,
+            r.slug AS retailerSlug, r.website AS retailerWebsite, l.raw_title AS rawTitle,
+            l.url, l.image_url AS imageUrl, l.price_sale AS priceSale, l.price_list AS priceList,
+            l.condition, l.stock_status AS stockStatus, l.warranty_months AS warrantyMonths,
+            l.last_seen_at AS lastSeenAt, l.verified_at AS verifiedAt, l.price_note AS priceNote,
+            l.price_kind AS priceKind,
+            CASE WHEN l.price_kind IS NULL AND l.price_updated_at IS NULL THEN (
+              SELECT MAX(ph.observed_at) FROM price_history ph WHERE ph.listing_id = l.id
+                AND ph.price = l.price_sale AND ph.is_valid = 1 AND ph.price_kind = 'retail'
+            ) ELSE l.price_updated_at END AS priceUpdatedAt
+     FROM listings l JOIN retailers r ON r.id = l.retailer_id JOIN gpu_variants v ON v.id = l.variant_id
+     WHERE v.form_factor = 'desktop' AND ${EXACT_EDITION}
+       AND (l.price_sale IS NOT NULL OR l.price_list IS NOT NULL OR l.price_kind IS NOT NULL)
+       ${variantId == null ? "" : "AND l.variant_id = ?"}
+     ORDER BY l.price_sale IS NULL, l.price_sale ASC, priceUpdatedAt DESC, l.id ASC`,
+  ).all(...(variantId == null ? [] : [variantId])) as OfferRow[];
+
+  const groups = new Map<string, OfferRow[]>();
+  for (const row of rows) {
+    row.isCurrentOffer = false;
+    if (variantId != null) row.imageUrl = listingImageUrl(row.imageUrl, row.retailerWebsite);
+    // DB cũ chưa phân loại: chỉ dùng thời điểm của đúng giá, không dùng lần
+    // quét trang (last_seen_at) để gia hạn một giá mất dấu.
+    const classification = classifyPrice({ ...row, contextText: row.rawTitle });
+    if (!row.priceKind || row.priceKind === "retail") row.priceKind = classification.kind;
+    const restriction = observedRestriction(row.url, row.priceUpdatedAt ?? row.lastSeenAt);
+    if (restriction === "preorder") {
+      row.priceKind = "unknown_stock";
+      row.stockStatus = "preorder";
+      row.priceNote = "Đặt trước, giao sau";
+    } else if (restriction === "bundle") {
+      row.priceKind = "bundle";
+      row.priceNote = "Chỉ bán kèm PC lắp ráp";
+    }
+    if (inconsistentSale(row.priceSale, row.priceList)) row.priceKind = "invalid";
+    if (!classification.marketEligible || row.priceKind !== "retail" || !row.priceUpdatedAt) continue;
+    const age = now.getTime() - Date.parse(row.priceUpdatedAt);
+    if (!Number.isFinite(age) || age < 0 || age > 72 * 3_600_000) continue;
+    const key = `${row.variantId}|${row.condition}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(row);
+  }
+
+  const prices = new Map<string, MarketPrice>();
+  const bestByVariant = new Map<number, NonNullable<VariantWithPrice["bestOffer"]>>();
+  const countMap = new Map<number, number>();
+  for (const [key, group] of groups) {
+    const { condition, variantId: id } = group[0];
+    const { stats, usedSources } = computeMarketSnapshot(group.map((r) => ({
+      listingId: r.id, retailerId: r.retailerId, stockStatus: r.stockStatus, priceKind: r.priceKind,
+      condition, priceSale: r.priceSale, observedAt: r.priceUpdatedAt,
+    })), condition, now);
+    if (!stats) continue;
+    const used = new Map(usedSources.map((s) => [s.retailerId, s.price]));
+    const offers = group.filter((r) => used.has(r.retailerId));
+    for (const offer of offers) offer.isCurrentOffer = true;
+    // Chỉ nguồn tham gia trung vị mới được cập nhật độ mới, không dùng
+    // timestamp của outlier hoặc của SKU đắt hơn tại cùng cửa hàng.
+    const winners = offers.filter((r) => used.get(r.retailerId) === r.priceSale);
+    const newest = new Date(Math.max(...winners.map((r) => Date.parse(r.priceUpdatedAt!)))).toISOString();
+    prices.set(key, {
+      condition, medianPrice: stats.median, minPrice: stats.min, maxPrice: stats.max,
+      avgPrice: stats.avg, sampleCount: stats.count, computedAt: newest,
+      confidence: priceConfidence(stats.count, newest, now), freshness: freshness(newest, now),
+    });
+    if (condition !== "new") continue;
+    const { retailerName, retailerSlug, url } = winners[0]; // ORDER BY price ASC
+    bestByVariant.set(id, { retailerName, retailerSlug, url, condition, price: stats.min });
+    countMap.set(id, offers.length);
+  }
+  return { rows, prices, bestByVariant, countMap };
 }
 
 /** A variant's price for a condition, chasing the chip-level fallback (same chipset, another variant) is NOT done — only exact variant. */
 export function getVariantsWithPrices(): VariantWithPrice[] {
   const db = getDb();
   const variants = getAllVariants();
-  const prices = getMarketPrices();
-  const offerRows = db
-    .prepare(
-      `SELECT l.variant_id as variantId, r.name as retailerName, r.slug as retailerSlug, l.price_sale as price, l.url, l.condition,
-              l.stock_status as stock, l.price_kind as priceKind, l.price_updated_at as priceUpdatedAt, l.image_url as imageUrl
-       FROM listings l JOIN retailers r ON r.id = l.retailer_id
-       WHERE l.variant_id IS NOT NULL AND l.price_sale IS NOT NULL AND l.price_sale > 0 AND l.stock_status = 'in_stock'
-         AND l.condition = 'new' AND (l.price_kind IS NULL OR l.price_kind = 'retail')
-       ORDER BY l.price_sale ASC, l.id ASC`,
-    )
-    .all() as { variantId: number; retailerName: string; retailerSlug: string; price: number; url: string; condition: string; stock: string; priceKind: string | null; priceUpdatedAt: string | null; imageUrl: string | null }[];
-  const bestByVariant = new Map<number, { retailerName: string; retailerSlug: string; price: number; url: string; condition: string }>();
-  const nowMs = Date.now();
-  for (const o of offerRows) {
-    if (bestByVariant.has(o.variantId)) continue;
-    // link mua tốt nhất chỉ dùng giá còn hạn (≤72h) — không dùng giá quá hạn
-    if (o.priceUpdatedAt && nowMs - new Date(o.priceUpdatedAt).getTime() > 72 * 3_600_000) continue;
-    bestByVariant.set(o.variantId, { retailerName: o.retailerName, retailerSlug: o.retailerSlug, price: o.price, url: o.url, condition: o.condition });
-  }
-  const listingCounts = db
-    .prepare(
-      `SELECT variant_id as variantId, COUNT(*) as n FROM listings
-       WHERE variant_id IS NOT NULL AND price_sale IS NOT NULL AND price_sale > 0 AND condition='new' AND stock_status='in_stock'
-         AND (price_kind IS NULL OR price_kind = 'retail') GROUP BY variant_id`,
-    )
-    .all() as { variantId: number; n: number }[];
-  const countMap = new Map(listingCounts.map((x) => [x.variantId, x.n]));
+  const { prices, bestByVariant, countMap } = getCurrentMarket();
   const imageRows = db
     .prepare(
-      `SELECT variant_id as variantId, image_url as imageUrl, image_source as imageSource
-       FROM listings WHERE variant_id IS NOT NULL AND image_url IS NOT NULL AND image_url != ''
+      `SELECT variant_id as variantId, image_url as imageUrl, image_source as imageSource, r.website AS retailerWebsite
+       FROM listings l JOIN gpu_variants v ON v.id = l.variant_id JOIN retailers r ON r.id = l.retailer_id
+       WHERE ${EXACT_EDITION} AND image_url IS NOT NULL AND image_url != ''
          AND image_url NOT LIKE 'data:%'
          AND lower(image_url) NOT LIKE '%appbuyxgety%' AND lower(image_url) NOT LIKE '%icon%'
          AND lower(image_url) NOT LIKE '%logo%' AND lower(image_url) NOT LIKE '%banner%'
          AND lower(image_url) NOT LIKE '%placeholder%' AND lower(image_url) NOT LIKE '%gift%'
        ORDER BY CASE WHEN stock_status != 'out_of_stock' AND price_sale IS NOT NULL THEN 0 ELSE 1 END, price_sale ASC`,
     )
-    .all() as { variantId: number; imageUrl: string; imageSource: string | null }[];
+    .all() as { variantId: number; imageUrl: string; imageSource: string | null; retailerWebsite: string }[];
   const imageMap = new Map<number, { url: string; source: string | null }>();
-  for (const r of imageRows) if (!imageMap.has(r.variantId)) imageMap.set(r.variantId, { url: r.imageUrl, source: r.imageSource });
+  for (const r of imageRows) {
+    if (imageMap.has(r.variantId)) continue;
+    const url = listingImageUrl(r.imageUrl, r.retailerWebsite);
+    if (url) imageMap.set(r.variantId, { url, source: r.imageSource });
+  }
 
   return variants.map((v) => {
     const np = prices.get(`${v.id}|new`) ?? null;
@@ -260,21 +325,12 @@ export interface ListingDetail {
   priceKind: string | null;
   /** thời điểm ghi nhận giá hợp lệ gần nhất */
   priceUpdatedAt: string | null;
+  /** Giá bán lẻ đúng phiên bản, còn hạn và không bị cách ly. */
+  isCurrentOffer: boolean;
 }
 
 export function getListingsForVariant(variantId: number): ListingDetail[] {
-  const db = getDb();
-  return db
-    .prepare(
-      `SELECT l.id, r.name as retailerName, r.slug as retailerSlug, r.website as retailerWebsite, l.raw_title as rawTitle,
-              l.url, l.image_url as imageUrl, l.price_sale as priceSale, l.price_list as priceList, l.condition,
-              l.stock_status as stockStatus, l.warranty_months as warrantyMonths, l.last_seen_at as lastSeenAt,
-              l.verified_at as verifiedAt, l.price_note as priceNote, l.price_kind as priceKind, l.price_updated_at as priceUpdatedAt
-       FROM listings l JOIN retailers r ON r.id = l.retailer_id
-       WHERE l.variant_id = ? AND (l.price_sale IS NOT NULL OR l.price_list IS NOT NULL OR l.price_kind IS NOT NULL)
-       ORDER BY CASE WHEN l.price_kind IS NULL OR l.price_kind = 'retail' THEN 0 ELSE 1 END, COALESCE(l.price_sale, 999999999999) ASC, l.id ASC`,
-    )
-    .all(variantId) as ListingDetail[];
+  return getCurrentMarket(variantId).rows.sort((a, b) => Number(b.isCurrentOffer) - Number(a.isCurrentOffer));
 }
 
 export interface HistoryPoint {
@@ -286,6 +342,32 @@ export interface HistoryPoint {
   url: string;
 }
 
+// Chỉ áp dụng ghi chú của listing cũ cho phép đo cùng ngày, cùng giá.
+// Không xóa lịch sử bán lẻ trước đó khi hôm nay nhà bán hết hàng / bán kèm.
+function getRetailHistory(variantId?: number) {
+  const rows = getDb().prepare(
+    `SELECT l.variant_id AS variantId, ph.price, ph.observed_at AS observedAt,
+            l.retailer_id AS retailerId, l.url, l.price_kind AS priceKind, l.price_note AS priceNote,
+            l.last_seen_at AS lastSeenAt, l.price_list AS priceList, l.price_sale AS priceSale
+     FROM price_history ph JOIN listings l ON l.id = ph.listing_id JOIN gpu_variants v ON v.id = l.variant_id
+     WHERE v.form_factor = 'desktop' AND ${EXACT_EDITION} AND l.condition = 'new'
+       AND ph.is_valid = 1 AND ph.price_kind = 'retail' AND ph.price BETWEEN 300000 AND 1500000000
+       ${variantId == null ? "" : "AND l.variant_id = ?"}
+     ORDER BY ph.observed_at ASC, ph.id ASC`,
+  ).all(...(variantId == null ? [] : [variantId])) as {
+    variantId: number; retailerId: number; price: number; observedAt: string; url: string;
+    priceKind: string | null; priceNote: string | null; lastSeenAt: string;
+    priceList: number | null; priceSale: number | null;
+  }[];
+  return rows.filter((r) => {
+    if (!Number.isFinite(Date.parse(r.observedAt)) || observedRestriction(r.url, r.observedAt)) return false;
+    if (r.price === r.priceSale && inconsistentSale(r.price, r.priceList)) return false;
+    if (r.priceKind != null || !r.priceNote || (r.price !== r.priceSale && r.price !== r.priceList)) return true;
+    if (vnDayKey(r.observedAt) !== vnDayKey(r.lastSeenAt)) return true;
+    return classifyPrice({ priceSale: r.price, priceNote: r.priceNote, stockStatus: "in_stock" }).marketEligible;
+  });
+}
+
 /**
  * Lịch sử giá thực tế — thống nhất với giá thị trường:
  * - chỉ điểm đo hợp lệ (is_valid = 1, giá retail)
@@ -295,15 +377,7 @@ export interface HistoryPoint {
  * - không nội suy ngày thiếu; không tạo lịch sử giả
  */
 export function getPriceHistory(variantId: number, days: number | null): { date: string; median: number; min: number; max: number; count: number; outliers: number }[] {
-  const db = getDb();
-  const rows = db
-    .prepare(
-      `SELECT ph.price as price, ph.observed_at as observedAt, r.id as retailerId
-       FROM price_history ph JOIN listings l ON l.id = ph.listing_id JOIN retailers r ON r.id = l.retailer_id
-       WHERE l.variant_id = ? AND l.condition = 'new' AND COALESCE(ph.is_valid, 1) = 1 AND COALESCE(ph.price_kind, 'retail') = 'retail'
-       ORDER BY ph.observed_at ASC, ph.id ASC`,
-    )
-    .all(variantId) as { price: number; observedAt: string; retailerId: number }[];
+  const rows = getRetailHistory(variantId);
 
   // Gom theo ngày VN — không dùng substr(observed_at,1,10) (đó là ngày UTC).
   // Mỗi (ngày, retailer): lấy giá thấp nhất (nếu trùng giá, xác định theo retailerId).
@@ -345,18 +419,19 @@ export interface RetailerInfo {
 }
 
 export function getRetailers(): RetailerInfo[] {
-  const db = getDb();
-  return db
-    .prepare(
-      `SELECT r.id, r.slug, r.name, r.website,
-              COUNT(l.id) as listings,
-              SUM(CASE WHEN l.variant_id IS NOT NULL THEN 1 ELSE 0 END) as matched,
-              SUM(CASE WHEN l.price_sale IS NOT NULL AND l.stock_status != 'out_of_stock' THEN 1 ELSE 0 END) as withPrice,
-              MAX(l.last_seen_at) as lastSeen
-       FROM retailers r LEFT JOIN listings l ON l.retailer_id = r.id
-       GROUP BY r.id ORDER BY r.name`,
-    )
-    .all() as RetailerInfo[];
+  const counts = new Map<number, number>();
+  for (const row of getCurrentMarket().rows) {
+    if (row.isCurrentOffer) counts.set(row.retailerId, (counts.get(row.retailerId) ?? 0) + 1);
+  }
+  const rows = getDb().prepare(
+    `SELECT r.id, r.slug, r.name, r.website,
+            COUNT(l.id) as listings,
+            SUM(CASE WHEN l.variant_id IS NOT NULL THEN 1 ELSE 0 END) as matched,
+            MAX(l.last_seen_at) as lastSeen
+     FROM retailers r LEFT JOIN listings l ON l.retailer_id = r.id
+     GROUP BY r.id ORDER BY r.name`,
+  ).all() as Omit<RetailerInfo, "withPrice">[];
+  return rows.map((r) => ({ ...r, withPrice: counts.get(r.id) ?? 0 }));
 }
 
 export interface Stats {
@@ -383,25 +458,27 @@ export function getStats(): Stats {
   const one = (sql: string) => (db.prepare(sql).get() as { c: number }).c;
   const chips = one("SELECT COUNT(*) c FROM gpu_chips");
   const variants = one("SELECT COUNT(*) c FROM gpu_variants WHERE form_factor='desktop'");
-  const variantsWithPrice = one("SELECT COUNT(DISTINCT variant_id) c FROM market_snapshots WHERE median_price IS NOT NULL");
+  const { prices, rows, bestByVariant } = getCurrentMarket();
+  const newPrices = [...prices.values()].filter((v) => v.condition === "new");
+  const variantsWithPrice = newPrices.length;
   const variantsWithListings = one("SELECT COUNT(DISTINCT variant_id) c FROM listings WHERE variant_id IS NOT NULL");
   const listings = one("SELECT COUNT(*) c FROM listings");
   const listingsMatched = one("SELECT COUNT(*) c FROM listings WHERE variant_id IS NOT NULL");
-  const listingsWithPrice = one("SELECT COUNT(*) c FROM listings WHERE price_sale IS NOT NULL AND price_sale > 0 AND stock_status != 'out_of_stock'");
+  const listingsWithPrice = rows.filter((r) => r.isCurrentOffer).length;
   const listingsWithImage = one("SELECT COUNT(*) c FROM listings WHERE image_url IS NOT NULL AND image_url != ''");
   const retailers = one("SELECT COUNT(*) c FROM retailers");
   const retailersActive = one("SELECT COUNT(DISTINCT l.retailer_id) c FROM listings l WHERE l.last_seen_at IS NOT NULL");
-  const historyPoints = one("SELECT COUNT(*) c FROM price_history");
-  const with3Sources = one("SELECT COUNT(*) c FROM market_snapshots WHERE sample_count >= 3 AND median_price IS NOT NULL");
+  const historyPoints = getRetailHistory().length;
+  const with3Sources = newPrices.filter((v) => v.sampleCount >= 3).length;
 
-  const byBrand = db
-    .prepare(
-      `SELECT c.brand, COUNT(DISTINCT v.id) as variants,
-              COUNT(DISTINCT CASE WHEN ms.median_price IS NOT NULL THEN v.id END) as withPrice
-       FROM gpu_chips c JOIN gpu_variants v ON v.chip_id = c.id LEFT JOIN market_snapshots ms ON ms.variant_id = v.id AND ms.condition='new'
-       WHERE v.form_factor='desktop' GROUP BY c.brand ORDER BY c.brand`,
-    )
-    .all() as { brand: string; variants: number; withPrice: number }[];
+  const coverage = new Map<string, { brand: string; variants: number; withPrice: number }>();
+  for (const { id, brand } of getAllVariants()) {
+    const entry = coverage.get(brand) ?? { brand, variants: 0, withPrice: 0 };
+    entry.variants++;
+    if (bestByVariant.has(id)) entry.withPrice++;
+    coverage.set(brand, entry);
+  }
+  const byBrand = [...coverage.values()];
   const bySegment = db
     .prepare(
       `SELECT c.segment, COUNT(DISTINCT v.id) as variants FROM gpu_chips c JOIN gpu_variants v ON v.chip_id = c.id WHERE v.form_factor='desktop' GROUP BY c.segment ORDER BY variants DESC`,
@@ -409,26 +486,23 @@ export function getStats(): Stats {
     .all() as { segment: string; variants: number }[];
   const run = db.prepare("SELECT started_at as startedAt, finished_at as finishedAt, status, listings_seen as listingsSeen, listings_matched as listingsMatched FROM collect_runs ORDER BY id DESC LIMIT 1").get() as Stats["lastCollect"];
   // total market value = tổng median của các variant mới có giá (chỉ để tham khảo, không phải metric chính)
-  const tv = db.prepare("SELECT SUM(median_price) as s FROM market_snapshots WHERE condition='new' AND median_price IS NOT NULL").get() as { s: number | null };
+  const totalMarketValue = newPrices.length ? newPrices.reduce((sum, v) => sum + v.medianPrice, 0) : null;
 
   return {
     chips, variants, variantsWithPrice, variantsWithListings,
     listings, listingsMatched, listingsWithPrice, listingsWithImage,
     retailers, retailersActive, historyPoints, with3Sources,
-    byBrand, bySegment, lastCollect: run ?? null, totalMarketValue: tv.s,
+    byBrand, bySegment, lastCollect: run ?? null, totalMarketValue,
   };
 }
 
 /** Giá tổng hợp theo chipset: gom tất cả variant của cùng chip (nếu có nhiều bản VRAM). */
 export function getChipsetAggregate(chipId: number): { variantId: number; variantName: string; vramGb: number; median: number | null; sampleCount: number }[] {
-  const db = getDb();
-  return db
-    .prepare(
-      `SELECT v.id as variantId, v.name as variantName, v.vram_gb as vramGb, ms.median_price as median, ms.sample_count as sampleCount
-       FROM gpu_variants v LEFT JOIN market_snapshots ms ON ms.variant_id = v.id AND ms.condition='new'
-       WHERE v.chip_id = ? AND v.form_factor='desktop' ORDER BY v.vram_gb DESC`,
-    )
-    .all(chipId) as { variantId: number; variantName: string; vramGb: number; median: number | null; sampleCount: number }[];
+  const { prices } = getCurrentMarket();
+  return getAllVariants().filter((v) => v.chipId === chipId).map((v) => {
+    const p = prices.get(`${v.id}|new`);
+    return { variantId: v.id, variantName: v.name, vramGb: v.vramGb, median: p?.medianPrice ?? null, sampleCount: p?.sampleCount ?? 0 };
+  });
 }
 
 export interface AiModelRow {
@@ -461,15 +535,17 @@ export function getAiModels(): AiModelRow[] {
 
 /** Lịch sử giá toàn thị trường: median theo ngày của tất cả variant (cho trang biến động). */
 export function getMarketHistory(days: number | null): { date: string; variantsTracked: number; avgChangePct: number | null; points: number }[] {
-  const db = getDb();
-  const where = days ? `AND substr(observed_at,1,10) >= date('now', '-${Math.max(1, Math.floor(days))} days')` : "";
-  const rows = db
-    .prepare(
-      `SELECT substr(observed_at,1,10) as date, COUNT(DISTINCT listing_id) as points
-       FROM price_history WHERE 1=1 ${where} GROUP BY date ORDER BY date`,
-    )
-    .all() as { date: string; points: number }[];
-  return rows.map((r) => ({ date: r.date, variantsTracked: r.points, avgChangePct: null, points: r.points }));
+  const cutoff = days ? vnDayKey(new Date(Date.now() - Math.max(1, Math.floor(days)) * 86_400_000).toISOString()) : null;
+  const byDay = new Map<string, { variants: Set<number>; points: number }>();
+  for (const r of getRetailHistory()) {
+    const day = vnDayKey(r.observedAt);
+    if (cutoff && day < cutoff) continue;
+    const bucket = byDay.get(day) ?? { variants: new Set<number>(), points: 0 };
+    bucket.variants.add(r.variantId);
+    bucket.points++;
+    byDay.set(day, bucket);
+  }
+  return [...byDay].map(([date, b]) => ({ date, variantsTracked: b.variants.size, avgChangePct: null, points: b.points }));
 }
 
 export interface SeriesCoverage {

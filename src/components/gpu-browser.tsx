@@ -7,7 +7,7 @@ import {
   Search, LayoutGrid, Table2, Download, SlidersHorizontal, X, ArrowUpDown, ArrowUp, ArrowDown,
   Heart, Plus, Check, ChevronLeft, ChevronRight, Scale, Sparkles, Clock, Trash2, ExternalLink,
 } from "lucide-react";
-import { Badge, Button, Card, EmptyState, fmtShortVnd, fmtVnd, fmtNum, BRAND_LABEL, SEGMENT_LABEL, FRESHNESS_LABEL } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, fmtShortVnd, BRAND_LABEL, SEGMENT_LABEL, FRESHNESS_LABEL } from "@/components/ui";
 import { GpuImage } from "@/components/gpu-image";
 import { useCompare, useFavorites } from "@/lib/client-store";
 import { cn } from "@/lib/utils";
@@ -76,8 +76,9 @@ export function GpuBrowser({ gpus }: { gpus: BrowserGpu[] }) {
   const [vramMin, setVramMin] = useState<number>(Number(searchParams.get("vramMin")) || 0);
   const [priceMin, setPriceMin] = useState<number>(Number(searchParams.get("priceMin")) || 0);
   const [priceMax, setPriceMax] = useState<number>(Number(searchParams.get("priceMax")) || 0);
-  const [onlyPriced, setOnlyPriced] = useState(searchParams.get("priced") !== "0");
-  const [onlyAvailable, setOnlyAvailable] = useState(searchParams.get("stock") !== "0");
+  const hasQuotes = gpus.some((gpu) => gpu.priceNew != null);
+  const [onlyPriced, setOnlyPriced] = useState(hasQuotes && searchParams.get("priced") !== "0");
+  const [onlyAvailable, setOnlyAvailable] = useState(hasQuotes && searchParams.get("stock") !== "0");
   const [sort, setSort] = useState<SortKey>((searchParams.get("sort") as SortKey) || "price");
   const [dir, setDir] = useState<SortDir>((searchParams.get("dir") as SortDir) || "asc");
   const [view, setView] = useState<"grid" | "table">((searchParams.get("view") as "grid" | "table") || "grid");
@@ -151,7 +152,7 @@ export function GpuBrowser({ gpus }: { gpus: BrowserGpu[] }) {
 
   const reset = () => {
     setQ(""); setBrands([]); setSegments([]); setSeries([]); setVramMin(0); setPriceMin(0); setPriceMax(0);
-    setOnlyPriced(true); setOnlyAvailable(true); setSort("price"); setDir("asc"); setPage(1);
+    setOnlyPriced(hasQuotes); setOnlyAvailable(hasQuotes); setSort("price"); setDir("asc"); setPage(1);
   };
 
   const activeFilterCount = (brands.length ? 1 : 0) + (segments.length ? 1 : 0) + (series.length ? 1 : 0) + (vramMin ? 1 : 0) + (priceMin ? 1 : 0) + (priceMax ? 1 : 0) + (!onlyPriced ? 1 : 0) + (!onlyAvailable ? 1 : 0);
@@ -200,7 +201,7 @@ export function GpuBrowser({ gpus }: { gpus: BrowserGpu[] }) {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Danh sách GPU</h1>
           <p className="mt-1 text-[13px]" style={{ color: "var(--muted)" }}>
-            {gpus.length} phiên bản desktop · {filtered.length} phù hợp bộ lọc hiện tại · giá median từ nhà bán còn hàng
+            {gpus.length} phiên bản desktop · {filtered.length} phù hợp bộ lọc hiện tại · giá trung vị từ nhà bán báo còn hàng
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

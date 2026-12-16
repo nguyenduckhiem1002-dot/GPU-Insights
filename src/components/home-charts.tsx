@@ -34,7 +34,7 @@ export interface HomeDatum {
   fps: number | null;
 }
 
-const BRAND_COLORS: Record<string, string> = { nvidia: "#4ade80", amd: "#f87171", intel: "#22d3ee", unknown: "#94a3b8" };
+const BRAND_COLORS: Record<string, string> = { nvidia: "#a9e955", amd: "#f87171", intel: "#22d3ee", unknown: "#94a3b8" };
 
 function ChartCard({ title, subtitle, children, className }: { title: string; subtitle?: string; children: React.ReactNode; className?: string }) {
   return (
@@ -114,7 +114,7 @@ export function HomeCharts({ variants }: { variants: HomeDatum[] }) {
       { label: "15–25 tr", min: 15, max: 25 },
       { label: "25–40 tr", min: 25, max: 40 },
       { label: "40–80 tr", min: 40, max: 80 },
-      { label: "> 80 tr", min: 80, max: Infinity },
+      { label: "≥ 80 tr", min: 80, max: Infinity },
     ].map((b) => ({ ...b, value: 0 }));
     for (const v of priced) {
       const p = v.price! / 1_000_000;
@@ -161,8 +161,8 @@ export function HomeCharts({ variants }: { variants: HomeDatum[] }) {
   );
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-      <ChartCard title="Giá và điểm AI" subtitle="Mỗi điểm là một phiên bản GPU — trục ngang: giá median, trục dọc: điểm AI (bong bóng: VRAM)" className="xl:col-span-2">
+    <div className="market-charts grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      <ChartCard title="Tương quan giá và điểm AI" subtitle="Trục ngang: giá trung vị · Trục dọc: điểm AI · Kích thước: VRAM" className="xl:col-span-2">
         <div className="h-[300px]">
           <ResponsiveContainer width="100%" height="100%">
             <ScatterChart margin={{ top: 10, right: 16, bottom: 16, left: 0 }}>
@@ -177,7 +177,7 @@ export function HomeCharts({ variants }: { variants: HomeDatum[] }) {
                 labelFormatter={(_, payload) => (payload && payload[0] ? String((payload[0].payload as HomeDatum).name) : "")}
               />
               {Object.entries(scatterByBrand).map(([brand, arr]) => (
-                <Scatter key={brand} name={BRAND_LABEL[brand] ?? brand} data={arr} fill={BRAND_COLORS[brand] ?? "#94a3b8"} fillOpacity={0.75} stroke="none" />
+                <Scatter isAnimationActive={false} key={brand} name={BRAND_LABEL[brand] ?? brand} data={arr} fill={BRAND_COLORS[brand] ?? "#94a3b8"} fillOpacity={0.75} stroke="none" />
               ))}
               <Legend wrapperStyle={{ fontSize: 12 }} />
             </ScatterChart>
@@ -189,7 +189,7 @@ export function HomeCharts({ variants }: { variants: HomeDatum[] }) {
         <div className="h-[300px]">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
-              <Pie data={byBrand} dataKey="value" nameKey="name" innerRadius={62} outerRadius={95} paddingAngle={2} stroke="var(--surface)" strokeWidth={2}>
+              <Pie isAnimationActive={false} data={byBrand} dataKey="value" nameKey="name" innerRadius={62} outerRadius={95} paddingAngle={2} stroke="var(--surface)" strokeWidth={2}>
                 {byBrand.map((b) => (
                   <Cell key={b.brand} fill={BRAND_COLORS[b.brand] ?? "#94a3b8"} />
                 ))}
@@ -201,7 +201,7 @@ export function HomeCharts({ variants }: { variants: HomeDatum[] }) {
         </div>
       </ChartCard>
 
-      <ChartCard title="Giá median theo dung lượng VRAM" subtitle="Median của các phiên bản có giá trong từng mức VRAM">
+      <ChartCard title="Giá trung vị theo dung lượng VRAM" subtitle="Trung vị của các phiên bản có giá trong từng mức VRAM">
         <div className="h-[260px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={byVram} margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
@@ -209,7 +209,7 @@ export function HomeCharts({ variants }: { variants: HomeDatum[] }) {
               <XAxis dataKey="vram" tick={axisStyle} stroke={gridStroke} tickLine={false} axisLine={false} />
               <YAxis tickFormatter={(v) => `${(Number(v) / 1_000_000).toFixed(0)}tr`} tick={axisStyle} stroke={gridStroke} tickLine={false} axisLine={false} width={42} />
               <Tooltip contentStyle={tooltipStyle} formatter={tip((v) => fmtShortVnd(v))} cursor={{ fill: "var(--surface-2)" }} />
-              <Bar dataKey="median" radius={[6, 6, 0, 0]} fill="var(--accent)" />
+              <Bar isAnimationActive={false} dataKey="median" radius={[6, 6, 0, 0]} fill="var(--accent)" />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -223,13 +223,13 @@ export function HomeCharts({ variants }: { variants: HomeDatum[] }) {
               <XAxis dataKey="label" tick={{ ...axisStyle, fontSize: 10 }} stroke={gridStroke} tickLine={false} axisLine={false} />
               <YAxis allowDecimals={false} tick={axisStyle} stroke={gridStroke} tickLine={false} axisLine={false} width={28} />
               <Tooltip contentStyle={tooltipStyle} formatter={tip((v) => `${v} phiên bản`)} cursor={{ fill: "var(--surface-2)" }} />
-              <Bar dataKey="value" radius={[6, 6, 0, 0]} fill="var(--accent-2)" />
+              <Bar isAnimationActive={false} dataKey="value" radius={[6, 6, 0, 0]} fill="var(--accent-2)" />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </ChartCard>
 
-      <ChartCard title="Băng thông bộ nhớ — Top 10" subtitle="GB/s. Băng thông quyết định tốc độ suy luận LLM local.">
+      <ChartCard title="Băng thông bộ nhớ — Top 10" subtitle="GB/s · Một trong các yếu tố ảnh hưởng đến tốc độ suy luận LLM.">
         <div className="h-[260px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={topBw} layout="vertical" margin={{ top: 4, right: 16, bottom: 4, left: 8 }}>
@@ -237,7 +237,7 @@ export function HomeCharts({ variants }: { variants: HomeDatum[] }) {
               <XAxis type="number" tick={axisStyle} stroke={gridStroke} tickLine={false} axisLine={false} />
               <YAxis type="category" dataKey="name" tick={{ ...axisStyle, fontSize: 10 }} stroke={gridStroke} tickLine={false} axisLine={false} width={150} interval={0} />
               <Tooltip contentStyle={tooltipStyle} formatter={tip((v) => `${v} GB/s`)} cursor={{ fill: "var(--surface-2)" }} />
-              <Bar dataKey="bw" radius={[0, 5, 5, 0]}>
+              <Bar isAnimationActive={false} dataKey="bw" radius={[0, 5, 5, 0]}>
                 {topBw.map((b, i) => (
                   <Cell key={i} fill={BRAND_COLORS[b.brand] ?? "#94a3b8"} />
                 ))}
@@ -255,7 +255,7 @@ export function HomeCharts({ variants }: { variants: HomeDatum[] }) {
               <XAxis type="number" tick={axisStyle} stroke={gridStroke} tickLine={false} axisLine={false} />
               <YAxis type="category" dataKey="name" tick={{ ...axisStyle, fontSize: 10 }} stroke={gridStroke} tickLine={false} axisLine={false} width={150} interval={0} />
               <Tooltip contentStyle={tooltipStyle} formatter={tip((v) => `${v} điểm/tr`)} cursor={{ fill: "var(--surface-2)" }} />
-              <Bar dataKey="value" radius={[0, 5, 5, 0]}>
+              <Bar isAnimationActive={false} dataKey="value" radius={[0, 5, 5, 0]}>
                 {valueAi.map((b, i) => (
                   <Cell key={i} fill={BRAND_COLORS[b.brand] ?? "#94a3b8"} />
                 ))}
@@ -273,7 +273,7 @@ export function HomeCharts({ variants }: { variants: HomeDatum[] }) {
               <XAxis type="number" tick={axisStyle} stroke={gridStroke} tickLine={false} axisLine={false} />
               <YAxis type="category" dataKey="name" tick={{ ...axisStyle, fontSize: 10 }} stroke={gridStroke} tickLine={false} axisLine={false} width={150} interval={0} />
               <Tooltip contentStyle={tooltipStyle} formatter={tip((v) => `${v} điểm / 100W`)} cursor={{ fill: "var(--surface-2)" }} />
-              <Bar dataKey="value" radius={[0, 5, 5, 0]}>
+              <Bar isAnimationActive={false} dataKey="value" radius={[0, 5, 5, 0]}>
                 {perfPerW.map((b, i) => (
                   <Cell key={i} fill={BRAND_COLORS[b.brand] ?? "#94a3b8"} />
                 ))}

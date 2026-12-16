@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Cpu, Sparkles, Clock3, Store, ExternalLink, ShieldCheck, Info, CheckCircle2, AlertTriangle, XCircle, HelpCircle } from "lucide-react";
-import { Badge, Card, EmptyState, fmtShortVnd, fmtVnd, fmtNum, fmtDate, fmtDateTime, BRAND_LABEL, SEGMENT_LABEL, CONDITION_LABEL, FRESHNESS_LABEL } from "@/components/ui";
+import { Cpu, Sparkles, Clock3, Store, ExternalLink, Info, CheckCircle2, AlertTriangle, XCircle, HelpCircle } from "lucide-react";
+import { Badge, Card, EmptyState, fmtShortVnd, fmtVnd, fmtNum, fmtDate, fmtDateTime, BRAND_LABEL, SEGMENT_LABEL } from "@/components/ui";
 import { AI_TASK_LABELS } from "@/lib/ai";
 import { USAGE_LABELS, VERDICT_LABELS, HORIZON_LABELS, SCENARIO_LABELS, type UsageKey, type Horizon, type Verdict, type Scenario } from "@/lib/forecast";
 import { cn } from "@/lib/utils";
@@ -31,7 +31,7 @@ interface TabGpu {
   listings: {
     id: number; retailerName: string; retailerSlug: string; retailerWebsite: string; rawTitle: string; url: string; imageUrl: string | null;
     priceSale: number | null; priceList: number | null; condition: string; stockStatus: string; warrantyMonths: number | null;
-    lastSeenAt: string; verifiedAt: string | null; priceNote: string | null;
+    lastSeenAt: string; isCurrentOffer: boolean; priceUpdatedAt: string | null; verifiedAt: string | null; priceNote: string | null;
   }[];
   newListings: TabGpu["listings"];
   usedListings: TabGpu["listings"];
@@ -430,14 +430,14 @@ function Factor({ label, value }: { label: string; value: string }) {
 function ListingsTab({ gpu }: { gpu: TabGpu }) {
   const newL = gpu.newListings;
   const usedL = gpu.usedListings;
-  const priced = [...newL].filter((l) => l.priceSale != null).sort((a, b) => (a.priceSale ?? 0) - (b.priceSale ?? 0));
+  const priced = [...newL].filter((l) => l.isCurrentOffer && l.priceSale != null).sort((a, b) => (a.priceSale ?? 0) - (b.priceSale ?? 0));
   const minPrice = priced[0]?.priceSale ?? null;
 
   return (
     <div className="space-y-6">
       <div>
         <h3 className="mb-1 text-sm font-semibold">Nơi bán — hàng mới ({newL.length})</h3>
-        <p className="mb-3 text-[12px]" style={{ color: "var(--muted)" }}>Giá là giá niêm yết trên website nhà bán tại thời điểm thu thập. Liên kết trực tiếp để bạn kiểm tra.</p>
+        <p className="mb-3 text-[12px]" style={{ color: "var(--muted)" }}>Giá và tồn kho do nhà bán công bố tại thời điểm ghi nhận. Chỉ hiển thị giá bán lẻ đủ điều kiện; kiểm tra lại tại cửa hàng trước khi mua.</p>
         {newL.length === 0 ? (
           <EmptyState title="Chưa có nơi bán được ghi nhận" desc="Collector chưa tìm thấy sản phẩm nào khớp với phiên bản này ở các nhà bán đã khảo sát." />
         ) : (
@@ -461,7 +461,7 @@ function ListingTable({ listings, minPrice }: { listings: TabGpu["listings"]; mi
       <table className="w-full min-w-[760px] text-[13px]">
         <thead>
           <tr className="border-b text-left">
-            {["Nhà bán lẻ", "Sản phẩm", "Giá bán", "Giá niêm yết", "Tình trạng", "Bảo hành", "Cập nhật", ""].map((h) => (
+            {["Nhà bán lẻ", "Sản phẩm", "Giá bán", "Giá niêm yết", "Tình trạng", "Bảo hành", "Ghi nhận giá (VN)", ""].map((h) => (
               <th key={h} className="px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--muted)" }}>{h}</th>
             ))}
           </tr>
@@ -482,15 +482,15 @@ function ListingTable({ listings, minPrice }: { listings: TabGpu["listings"]; mi
                 {l.priceNote ? <div className="mt-0.5 text-[11px]" style={{ color: "var(--warn)" }}>{l.priceNote}</div> : null}
               </td>
               <td className="px-3 py-2.5">
-                <div className="font-mono-num font-semibold">{l.priceSale ? fmtVnd(l.priceSale) : "Chưa có dữ liệu"}</div>
-                {minPrice != null && l.priceSale === minPrice ? <Badge tone="ok">Rẻ nhất</Badge> : null}
+                <div className="font-mono-num font-semibold">{l.isCurrentOffer && l.priceSale ? fmtVnd(l.priceSale) : "Chưa có giá hợp lệ"}</div>
+                {l.isCurrentOffer && minPrice != null && l.priceSale === minPrice ? <Badge tone="ok">Rẻ nhất</Badge> : null}
               </td>
-              <td className="px-3 py-2.5 font-mono-num" style={{ color: "var(--muted)" }}>{l.priceList ? fmtVnd(l.priceList) : "—"}</td>
+              <td className="px-3 py-2.5 font-mono-num" style={{ color: "var(--muted)" }}>{l.isCurrentOffer && l.priceList ? fmtVnd(l.priceList) : "—"}</td>
               <td className="px-3 py-2.5">
-                {l.stockStatus === "out_of_stock" ? <Badge tone="danger">Hết hàng</Badge> : l.stockStatus === "in_stock" ? <Badge tone="ok">Còn hàng</Badge> : <Badge tone="neutral">Chưa rõ</Badge>}
+                {l.stockStatus === "out_of_stock" ? <Badge tone="danger">Hết hàng</Badge> : l.stockStatus === "in_stock" ? <Badge tone="ok">Báo còn hàng</Badge> : l.stockStatus === "preorder" ? <Badge tone="warn">Đặt trước</Badge> : <Badge tone="neutral">Chưa rõ</Badge>}
               </td>
               <td className="px-3 py-2.5">{l.warrantyMonths ? `${l.warrantyMonths} tháng` : "—"}</td>
-              <td className="px-3 py-2.5 text-[12px]" style={{ color: "var(--muted)" }}>{fmtDateTime(l.lastSeenAt)}</td>
+              <td className="px-3 py-2.5 text-[12px]" style={{ color: "var(--muted)" }}>{l.priceUpdatedAt ? fmtDateTime(l.priceUpdatedAt) : "—"}</td>
               <td className="px-3 py-2.5">
                 <a href={l.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-[12px] font-medium hover:underline" style={{ color: "var(--accent)" }}>
                   Xem <ExternalLink className="size-3" />

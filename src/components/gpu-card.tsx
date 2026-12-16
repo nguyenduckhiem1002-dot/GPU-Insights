@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Heart, Plus, Check, Scale, ExternalLink, Sparkles, Clock } from "lucide-react";
-import { Badge, fmtShortVnd, fmtVnd, BRAND_LABEL, FRESHNESS_LABEL } from "@/components/ui";
+import { Heart, Plus, Check, Sparkles, Clock } from "lucide-react";
+import { Badge, fmtShortVnd, BRAND_LABEL, FRESHNESS_LABEL } from "@/components/ui";
 import { GpuImage } from "@/components/gpu-image";
 import { useFavorites, useCompare } from "@/lib/client-store";
 import { cn } from "@/lib/utils";
@@ -43,7 +43,7 @@ export function GpuCard({ gpu }: { gpu: GpuCardData }) {
 
   return (
     <div className="gi-card gi-enter group relative flex flex-col overflow-hidden transition-colors hover:border-[var(--accent)]/40">
-      <Link href={`/gpus/${gpu.slug}`} className="block px-4 pt-4">
+      <div className="px-4 pt-4">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge tone={brandTone[gpu.brand] ?? "neutral"}>{BRAND_LABEL[gpu.brand] ?? gpu.brand}</Badge>
@@ -74,6 +74,8 @@ export function GpuCard({ gpu }: { gpu: GpuCardData }) {
             </button>
           </div>
         </div>
+      </div>
+      <Link href={`/gpus/${gpu.slug}`} className="block px-4">
         <div className="mt-3 grid h-32 place-items-center rounded-lg p-2" style={{ background: "var(--surface-2)" }}>
           <GpuImage src={gpu.imageUrl} alt={gpu.name} className="max-h-28 w-full object-contain" compact />
         </div>

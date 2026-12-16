@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { LineChart, TrendingDown, TrendingUp, Minus, BarChart3, Info, ArrowRight, Clock } from "lucide-react";
+import { LineChart, TrendingDown, TrendingUp, Minus, Info, ArrowRight, Clock } from "lucide-react";
 import {
   ResponsiveContainer, LineChart as RechartsLineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, BarChart, Bar, Cell, Legend,
 } from "recharts";
@@ -90,7 +90,7 @@ export function PricesClient({ variants, historyPoints, variantsWithPrice }: { v
       .then((j) => {
         if (cancelled) return;
         const list: RetailerOffer[] = (j.listings ?? [])
-          .filter((l: { condition: string; priceSale: number | null }) => l.condition === "new" && l.priceSale != null)
+          .filter((l: { condition: string; priceSale: number | null; isCurrentOffer: boolean }) => l.isCurrentOffer && l.condition === "new" && l.priceSale != null)
           .map((l: { retailerName: string; priceSale: number; stockStatus: string; condition: string; url: string; warrantyMonths: number | null }) => ({
             retailerName: l.retailerName, price: l.priceSale, stockStatus: l.stockStatus, condition: l.condition, url: l.url, warrantyMonths: l.warrantyMonths,
           }))

@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { ArrowRight, Cpu, Sparkles, Calculator, LineChart, Database, TrendingDown, Layers, Store, CheckCircle2, Image as ImageIcon, Clock } from "lucide-react";
+import { ArrowRight, Database } from "lucide-react";
+import { boardFor, featuredSlugs } from "@/server/boards";
+import { GpuShowcase } from "@/components/gpu-showcase";
 import { getStats, getVariantsWithPrices, getRetailers, getLastCollectTime } from "@/server/queries";
 import { Badge } from "@/components/ui";
-import { fmtShortVnd, fmtVnd, fmtNum, fmtDateTime, timeAgo, BRAND_LABEL, SEGMENT_LABEL } from "@/lib/format";
+import { fmtShortVnd, fmtNum, fmtDateTime, BRAND_LABEL, SEGMENT_LABEL } from "@/lib/format";
 import { GpuCard } from "@/components/gpu-card";
 import { HomeCharts } from "@/components/home-charts";
-import { GpuImage } from "@/components/gpu-image";
+
 
 export const dynamic = "force-dynamic";
 
@@ -26,138 +28,46 @@ export default async function HomePage() {
     .sort((a, b) => b.ai.score / (b.newPrice!.medianPrice / 1_000_000) - a.ai.score / (a.newPrice!.medianPrice / 1_000_000))
     .slice(0, 6);
 
-  // GPU nổi bật: gaming có VRAM ≥ 16GB và điểm AI cao nhất (tránh workstation/datacenter giá cao đặc thù)
-  const heroVram =
-    [...priced]
-      .filter((v) => v.segment === "gaming" && v.vramGb >= 16)
-      .sort((a, b) => b.ai.score - a.ai.score || a.newPrice!.medianPrice - b.newPrice!.medianPrice)[0] ??
-    [...priced].filter((v) => v.vramGb >= 16).sort((a, b) => b.vramGb - a.vramGb || a.newPrice!.medianPrice - b.newPrice!.medianPrice)[0];
+  const showcase = featuredSlugs.flatMap((slug) => {
+    const gpu = variants.find((v) => v.slug === slug);
+    const board = boardFor(slug);
+    if (!gpu || !board) return [];
+    return [{
+      board, chip: gpu.chipName, brand: gpu.brand, architecture: gpu.architecture,
+      vram: gpu.vramGb, memory: gpu.memoryType, bandwidth: gpu.memoryBandwidthGbs, tdp: gpu.tdpW,
+      price: gpu.newPrice?.medianPrice ?? null, sources: gpu.newPrice?.sampleCount ?? 0,
+      freshness: gpu.newPrice?.freshness ?? "unknown",
+      observed: gpu.newPrice ? "Ghi nhận " + fmtDateTime(gpu.newPrice.computedAt) + " (VN)" : null,
+    }];
+  }).sort((a, b) => Number(!!b.board.model) - Number(!!a.board.model));
+  const catalog = priced.length ? "/gpus" : "/gpus?priced=0&stock=0";
 
   return (
     <div>
-      {/* HERO */}
-      <section className="relative overflow-hidden border-b">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.35]"
-          style={{
-            backgroundImage:
-              "radial-gradient(900px 400px at 85% -10%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 70%), radial-gradient(700px 380px at 10% 0%, color-mix(in oklab, var(--accent-2) 16%, transparent), transparent 70%)",
-          }}
-        />
-        <div className="relative mx-auto grid max-w-[1400px] gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:py-16">
-          <div className="gi-enter">
-            <div className="mb-4 flex flex-wrap items-center gap-2">
-              <Badge tone="accent">
-                <span className="size-1.5 rounded-full bg-[var(--accent)]" /> Cập nhật {fmtDateTime(lastCollect)}
-              </Badge>
-              <Badge tone="neutral">{stats.retailersActive} nhà bán lẻ · {stats.retailers} nguồn theo dõi</Badge>
-            </div>
-            <h1 className="text-balance text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[56px]">
-              Giá card đồ họa tại Việt Nam,
-              <br />
-              <span style={{ color: "var(--accent)" }}>và nó chạy được AI nào?</span>
-            </h1>
-            <p className="mt-5 max-w-2xl text-[15px] leading-relaxed" style={{ color: "var(--muted)" }}>
-              GPU Insights tổng hợp giá thực tế từ {stats.retailersActive} nhà bán lẻ uy tín, chuẩn hoá thông số theo chipset và phiên bản VRAM,
-              rồi trả lời câu hỏi quan trọng nhất: với ngân sách của bạn, card nào đáng mua cho AI, gaming hay công việc chuyên nghiệp.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link href="/gpus" className="inline-flex h-11 items-center gap-2 rounded-xl px-5 text-[15px] font-semibold text-[#04110f] transition hover:brightness-110" style={{ background: "var(--accent)" }}>
-                Khám phá {stats.variants} phiên bản GPU <ArrowRight className="size-4" />
-              </Link>
-              <Link href="/vram" className="inline-flex h-11 items-center gap-2 rounded-xl border px-5 text-[15px] font-medium transition hover:bg-[var(--surface-2)]">
-                <Calculator className="size-4" /> GPU này chạy được AI nào?
-              </Link>
-              <Link href="/advisor" className="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-[15px] font-medium transition hover:bg-[var(--surface-2)]" style={{ color: "var(--muted)" }}>
-                <Sparkles className="size-4" /> Tư vấn mua
-              </Link>
-            </div>
-
-            {/* KPI strip */}
-            <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
-              <Kpi icon={<Cpu className="size-4" />} label="GPU chipset" value={fmtNum(stats.chips)} />
-              <Kpi icon={<Layers className="size-4" />} label="Phiên bản thương mại" value={fmtNum(stats.variants)} />
-              <Kpi icon={<Store className="size-4" />} label="Sản phẩm đang bán" value={fmtNum(stats.listingsWithPrice)} />
-              <Kpi icon={<CheckCircle2 className="size-4" />} label="Có giá thị trường" value={`${stats.variantsWithPrice}`} sub={`${stats.with3Sources} mẫu có ≥3 nguồn`} />
-              <Kpi icon={<ImageIcon className="size-4" />} label="Ảnh thật từ nhà bán" value={fmtNum(stats.listingsWithImage)} />
-              <Kpi icon={<LineChart className="size-4" />} label="Điểm dữ liệu lịch sử" value={fmtNum(stats.historyPoints)} />
-              <Kpi icon={<TrendingDown className="size-4" />} label="Sản phẩm khớp danh mục" value={`${Math.round((stats.listingsMatched / Math.max(1, stats.listings)) * 100)}%`} sub={`${stats.listingsMatched}/${stats.listings}`} />
-              <Kpi icon={<Clock className="size-4" />} label="Lần thu thập gần nhất" value={timeAgo(lastCollect)} sub={stats.lastCollect?.status === "success" ? "Thành công" : stats.lastCollect?.status ?? ""} />
-            </dl>
-          </div>
-
-          {/* Hero card: GPU featured */}
-          {heroVram ? (
-            <div className="gi-card gi-enter relative overflow-hidden p-5 lg:p-6" style={{ animationDelay: "80ms" }}>
-              <div className="flex items-center justify-between">
-                <Badge tone="accent">VRAM lớn nhất</Badge>
-                <span className="text-[12px]" style={{ color: "var(--muted)" }}>{heroVram.brand === "nvidia" ? "NVIDIA" : heroVram.brand === "amd" ? "AMD" : "Intel"} · {heroVram.series}</span>
-              </div>
-              <div className="mt-4 grid place-items-center rounded-xl p-3" style={{ background: "var(--surface-2)" }}>
-                <GpuImage
-                  src={heroVram.bestOffer ? findImage(variants, heroVram.slug) : null}
-                  alt={heroVram.name}
-                  className="h-44 w-full object-contain"
-                  width={420}
-                  height={200}
-                />
-              </div>
-              <div className="mt-4">
-                <Link href={`/gpus/${heroVram.slug}`} className="text-xl font-semibold tracking-tight hover:underline">
-                  {heroVram.name}
-                </Link>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-[13px]" style={{ color: "var(--muted)" }}>
-                  <span>{heroVram.architecture}</span>
-                  <span>·</span>
-                  <span>{heroVram.vramGb}GB {heroVram.memoryType}</span>
-                </div>
-              </div>
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <div className="rounded-xl p-3" style={{ background: "var(--surface-2)" }}>
-                  <div className="text-[11px] uppercase tracking-wide" style={{ color: "var(--muted)" }}>Giá tham khảo (median)</div>
-                  <div className="font-mono-num mt-1 text-2xl font-semibold">{fmtShortVnd(heroVram.newPrice?.medianPrice)}</div>
-                  <div className="text-[11px]" style={{ color: "var(--muted)" }}>{heroVram.newPrice?.sampleCount} nguồn · {fmtVnd(heroVram.newPrice?.minPrice)} – {fmtVnd(heroVram.newPrice?.maxPrice)}</div>
-                </div>
-                <div className="rounded-xl p-3" style={{ background: "var(--surface-2)" }}>
-                  <div className="text-[11px] uppercase tracking-wide" style={{ color: "var(--muted)" }}>Điểm AI</div>
-                  <div className="font-mono-num mt-1 text-2xl font-semibold" style={{ color: "var(--accent)" }}>{heroVram.ai.score}<span className="text-sm font-normal" style={{ color: "var(--muted)" }}>/100</span></div>
-                  <div className="text-[11px]" style={{ color: "var(--muted)" }}>{heroVram.ai.label}</div>
-                </div>
-              </div>
-              <div className="mt-4 flex items-center gap-2">
-                <Link href={`/gpus/${heroVram.slug}`} className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-lg text-sm font-medium" style={{ background: "var(--surface-2)" }}>
-                  Xem chi tiết <ArrowRight className="size-3.5" />
-                </Link>
-                <Link href={`/vram?gpu=${heroVram.slug}`} className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-lg text-sm font-medium text-[#04110f]" style={{ background: "var(--accent)" }}>
-                  <Calculator className="size-3.5" /> Tính VRAM
-                </Link>
-              </div>
-            </div>
-          ) : null}
-        </div>
-      </section>
-
-      {/* NHÃN NGUỒN */}
-      <section className="border-b">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 text-[12px] sm:px-6" style={{ color: "var(--muted)" }}>
-          <span className="font-medium uppercase tracking-wider">Nguồn giá:</span>
-          {retailers.filter((r) => r.listings > 0).map((r) => (
-            <a key={r.slug} href={r.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 hover:text-[var(--text)]">
-              <span className="size-1.5 rounded-full" style={{ background: "var(--accent)" }} />
-              {r.name} <span className="opacity-60">({r.withPrice})</span>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6">
+      <GpuShowcase items={showcase} catalog={catalog} />
+      <div className="market-band">
+        <dl className="mx-auto grid max-w-[1400px] grid-cols-2 px-4 sm:px-6 md:grid-cols-4">
+          <div><dt>Phiên bản GPU</dt><dd>{fmtNum(stats.variants)}</dd></div>
+          <div><dt>Có giá tham khảo</dt><dd>{fmtNum(priced.length)}</dd></div>
+          <div><dt>Từ 3 nguồn giá</dt><dd>{fmtNum(priced.filter((v) => (v.newPrice?.sampleCount ?? 0) >= 3).length)}</dd></div>
+          <div><dt>Điểm giá lịch sử</dt><dd>{fmtNum(stats.historyPoints)}</dd></div>
+        </dl>
+      </div>
+      <div className="market-sections mx-auto max-w-[1400px] px-4 py-10 sm:px-6">
+        {!priced.length ? (
+          <section className="gi-card mb-8 p-6">
+            <h2>Chưa có giá mới trong 72 giờ qua</h2>
+            <p className="mt-3 text-sm text-[var(--muted)]">Dữ liệu quá hạn không được tính vào bảng giá. Bạn vẫn có thể tra cứu thông số và lịch sử từng GPU.</p>
+            <Link href={catalog} className="gi-primary mt-5">Xem danh mục <ArrowRight size={16} /></Link>
+          </section>
+        ) : <>
         {/* CHARTS OVERVIEW */}
         <section className="mb-14">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
               <h2 className="text-2xl font-semibold tracking-tight">Tổng quan thị trường</h2>
               <p className="mt-1 text-[13px]" style={{ color: "var(--muted)" }}>
-                Dựa trên {stats.variantsWithPrice} phiên bản có giá thị trường hiện tại (median từ các nhà bán còn hàng).
+                {priced.length} phiên bản có giá trong 72 giờ qua · Trung vị từ các nhà bán báo còn hàng.
               </p>
             </div>
             <Link href="/prices" className="hidden items-center gap-1 text-sm font-medium hover:underline sm:inline-flex" style={{ color: "var(--accent)" }}>
@@ -175,9 +85,9 @@ export default async function HomePage() {
         <section className="mb-14">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-semibold tracking-tight">Đáng mua cho AI</h2>
+              <h2 className="text-2xl font-semibold tracking-tight">GPU dẫn đầu về điểm AI</h2>
               <p className="mt-1 text-[13px]" style={{ color: "var(--muted)" }}>
-                Xếp theo điểm AI / giá. Điểm AI tính minh bạch từ VRAM (35%), băng thông (25%), tính toán (20%), hệ sinh thái (10%), precision (10%).
+                Xếp theo điểm AI ước tính từ VRAM (35%), băng thông (25%), tính toán (20%), hệ sinh thái (10%), precision (10%).
               </p>
             </div>
             <Link href="/ai" className="hidden items-center gap-1 text-sm font-medium hover:underline sm:inline-flex" style={{ color: "var(--accent)" }}>
@@ -243,8 +153,8 @@ export default async function HomePage() {
         <section className="mb-14">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-semibold tracking-tight">Thế hệ mới (2024+) có giá</h2>
-              <p className="mt-1 text-[13px]" style={{ color: "var(--muted)" }}>RTX 50, Radeon RX 9000, Arc B — cùng giá tham khảo hiện tại.</p>
+              <h2 className="text-2xl font-semibold tracking-tight">GPU gaming ra mắt từ 2024</h2>
+              <p className="mt-1 text-[13px]" style={{ color: "var(--muted)" }}>Các phiên bản có giá, xếp theo điểm AI.</p>
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -254,17 +164,28 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Coverage notice */}
+        </>}
+        <section className="mb-8 border-t pt-6">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-bold">Nguồn theo dõi</h2>
+            <p className="text-xs text-[var(--muted)]">Lần thu thập gần nhất: {fmtDateTime(lastCollect)} (VN)</p>
+          </div>
+          <div className="flex flex-wrap gap-x-5 gap-y-3 text-sm">
+            {retailers.filter((r) => r.listings > 0).map((r) => (
+              <a key={r.slug} href={r.website} target="_blank" rel="noopener noreferrer nofollow" className="hover:underline">{r.name} ↗</a>
+            ))}
+          </div>
+        </section>
         <section className="gi-card grid gap-6 p-6 md:grid-cols-3">
           <div className="md:col-span-2">
-            <h3 className="text-lg font-semibold tracking-tight">Về dữ liệu của chúng tôi</h3>
+            <h3 className="text-lg font-semibold tracking-tight">Cách tính giá tham khảo</h3>
             <p className="mt-2 text-[13px] leading-relaxed" style={{ color: "var(--muted)" }}>
-              Chúng tôi chỉ lưu giá đo được thực tế từ website nhà bán lẻ. Không tạo lịch sử giá giả. Không dùng dữ liệu giả để lấp đầy giao diện.
+              Giá lấy từ website nhà bán lẻ tại thời điểm ghi nhận. Hãy kiểm tra giá và tồn kho trước khi mua.
               Mỗi phiên bản GPU gắn với chipset và dung lượng VRAM cụ thể ({stats.variants} phiên bản desktop, {stats.chips} chipset). Hiện có
-              {" "}{stats.variantsWithPrice} phiên bản có giá thị trường; {stats.variants - stats.variantsWithPrice} phiên bản chưa có nguồn giá đủ tin cậy và hiển thị “Chưa có dữ liệu”.
+              {" "}{priced.length} phiên bản có giá thị trường; {stats.variants - priced.length} phiên bản chưa có nguồn giá đủ tin cậy và hiển thị “Chưa có dữ liệu”.
             </p>
             <p className="mt-3 text-[13px] leading-relaxed" style={{ color: "var(--muted)" }}>
-              Giá tham khảo là <strong style={{ color: "var(--text)" }}>median</strong> của các nhà bán còn hàng (tối đa 1 giá mỗi nhà bán, loại outlier). Ưu tiên độ mới: giá quá 24 giờ gắn cờ “cần cập nhật”; quá 72 giờ không coi là giá hiện tại.
+              Giá tham khảo là <strong style={{ color: "var(--text)" }}>trung vị</strong> của các nhà bán báo còn hàng (tối đa 1 giá mỗi nhà bán, loại giá bất thường). Ưu tiên độ mới: giá quá 24 giờ gắn cờ “cần cập nhật”; quá 72 giờ không coi là giá hiện tại.
             </p>
           </div>
           <div className="flex flex-col gap-2 rounded-xl p-4" style={{ background: "var(--surface-2)" }}>
@@ -283,19 +204,6 @@ export default async function HomePage() {
           </div>
         </section>
       </div>
-    </div>
-  );
-}
-
-function Kpi({ icon, label, value, sub }: { icon: React.ReactNode; label: string; value: string; sub?: string }) {
-  return (
-    <div>
-      <dt className="flex items-center gap-1.5 text-[12px] uppercase tracking-wider" style={{ color: "var(--muted)" }}>
-        {icon}
-        {label}
-      </dt>
-      <dd className="font-mono-num mt-1 text-2xl font-semibold tracking-tight">{value}</dd>
-      {sub ? <dd className="text-[11px]" style={{ color: "var(--muted)" }}>{sub}</dd> : null}
     </div>
   );
 }
@@ -329,8 +237,4 @@ function toCard(v: VariantWithPrice): GpuCardData {
     bestOfferUrl: v.bestOffer?.url ?? null,
     bestOfferRetailer: v.bestOffer?.retailerName ?? null,
   };
-}
-
-function findImage(variants: VariantWithPrice[], slug: string): string | null {
-  return variants.find((v) => v.slug === slug)?.imageUrl ?? null;
 }

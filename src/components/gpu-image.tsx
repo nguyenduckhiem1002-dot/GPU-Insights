@@ -13,6 +13,7 @@ export function GpuImage({
   src,
   alt,
   className,
+  eager = false,
   compact = false,
   width,
   height,
@@ -20,13 +21,14 @@ export function GpuImage({
   src: string | null | undefined;
   alt: string;
   className?: string;
+  eager?: boolean;
   compact?: boolean;
   width?: number;
   height?: number;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
 
-  if (!src || failed) {
+  if (!src || failed === src) {
     return (
       <div
         className={cn(
@@ -47,15 +49,18 @@ export function GpuImage({
   return (
      
     <img
+      key={src}
+      ref={(image) => { if (image?.complete && !image.naturalWidth) setFailed(src); }}
       src={src}
       alt={alt}
       className={className}
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : "auto"}
       decoding="async"
       referrerPolicy="no-referrer"
       width={width}
       height={height}
-      onError={() => setFailed(true)}
+      onError={() => setFailed(src)}
     />
   );
 }

@@ -21,7 +21,7 @@ export function fmtDate(iso: string | null | undefined): string {
   if (!iso) return "Chưa có dữ liệu";
   try {
     const d = new Date(iso);
-    return d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+    return d.toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" });
   } catch {
     return iso;
   }
@@ -31,7 +31,7 @@ export function fmtDateTime(iso: string | null | undefined): string {
   if (!iso) return "Chưa có dữ liệu";
   try {
     const d = new Date(iso);
-    return d.toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    return d.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   } catch {
     return iso;
   }

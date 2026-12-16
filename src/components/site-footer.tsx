@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, Database } from "lucide-react";
+import { Database } from "lucide-react";
 
 export function SiteFooter() {
   return (
@@ -7,17 +7,11 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-[1400px] gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="grid size-7 place-items-center rounded-lg" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>
-              <Activity className="size-4" strokeWidth={2.4} />
-            </span>
+            <span className="gi-mark" aria-hidden="true" />
             <span className="text-sm font-semibold">GPU Insights</span>
           </div>
           <p className="mt-3 max-w-sm text-[13px] leading-relaxed" style={{ color: "var(--muted)" }}>
-            Dữ liệu giá card đồ họa thu thập trực tiếp từ website nhà bán lẻ Việt Nam (GearVN, HACOM, MemoryZone, Phong Vũ, KCCShop, TNC Store,
-            Tin Học Ngôi Sao, Hoàng Hà PC, Nguyễn Công PC). Giá mang tính tham khảo tại thời điểm thu thập.
-          </p>
-          <p className="mt-3 text-[12px]" style={{ color: "var(--muted)" }}>
-            Không có dữ liệu giá nào được bịa. Không có lịch sử giá giả. Mọi con số đều có nguồn để kiểm chứng.
+            Giá tham khảo được tổng hợp từ các nhà bán lẻ Việt Nam. Vui lòng xác nhận giá và tình trạng hàng tại cửa hàng trước khi mua.
           </p>
         </div>
         <div>

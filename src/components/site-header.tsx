@@ -4,13 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
-  BarChart3,
+
   Calculator,
   Heart,
   Cpu,
   LayoutDashboard,
   LineChart,
-  ListChecks,
+
   Menu,
   Moon,
   Scale,
@@ -19,7 +19,7 @@ import {
   X,
   Database,
   Wand2,
-  Activity,
+
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -64,51 +64,32 @@ export function SiteHeader() {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/"));
 
   return (
-    <header className="sticky top-0 z-50 border-b backdrop-blur-md" style={{ background: "color-mix(in oklab, var(--bg) 82%, transparent)" }}>
-      <div className="mx-auto flex h-14 max-w-[1400px] items-center gap-3 px-4 sm:px-6">
+    <header className="gi-header sticky top-0 z-50 border-b backdrop-blur-md" style={{ background: "color-mix(in oklab, var(--bg) 82%, transparent)" }}>
+      <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="GPU Insights trang chủ">
-          <span className="grid size-8 place-items-center rounded-lg" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>
-            <Activity className="size-4.5" strokeWidth={2.4} />
-          </span>
-          <span className="flex flex-col leading-none">
-            <span className="text-[15px] font-semibold tracking-tight">GPU Insights</span>
-            <span className="text-[10px] uppercase tracking-[0.14em]" style={{ color: "var(--muted)" }}>
-              Dữ liệu thị trường VN
-            </span>
-          </span>
+          <span className="gi-mark" aria-hidden="true" />
+          <span className="text-[19px] font-extrabold tracking-[-0.055em]">GPU <span className="font-medium">Insights</span></span>
         </Link>
 
-        <nav className="ml-4 hidden flex-1 items-center gap-1 xl:flex" aria-label="Điều hướng chính">
+        <nav className="mx-auto hidden items-center gap-2 xl:flex" aria-label="Điều hướng chính">
           {NAV.slice(0, 7).map((item) => (
             <Link
               key={item.href}
               href={item.href}
+              onClick={() => setOpen(false)}
               className={cn(
                 "rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",
                 isActive(item.href) ? "text-[var(--text)]" : "text-[var(--muted)] hover:text-[var(--text)]",
               )}
-              style={isActive(item.href) ? { background: "var(--surface-2)" } : undefined}
+              aria-current={isActive(item.href) ? "page" : undefined}
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1.5">
-          <Link
-            href="/ai"
-            className="hidden h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-[var(--muted)] transition-colors hover:text-[var(--text)] md:flex"
-          >
-            <Sparkles className="size-3.5" />
-            AI
-          </Link>
-          <Link
-            href="/compare"
-            className="relative hidden h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-[var(--muted)] transition-colors hover:text-[var(--text)] md:flex"
-          >
-            <Scale className="size-3.5" />
-            So sánh
-          </Link>
+        <div className="ml-auto flex items-center gap-1.5 xl:ml-0">
+          <Link className="hidden size-9 place-items-center text-[var(--muted)] hover:text-[var(--text)] xl:grid" href="/sources" title="Nguồn & phương pháp" aria-label="Nguồn và phương pháp"><Database size={17} /></Link>
           <Link
             href="/favorites"
             className="relative grid size-8 place-items-center rounded-lg text-[var(--muted)] transition-colors hover:text-[var(--text)]"
@@ -129,7 +110,7 @@ export function SiteHeader() {
             type="button"
             onClick={() => setOpen((v) => !v)}
             className="grid size-8 place-items-center rounded-lg text-[var(--muted)] transition-colors hover:text-[var(--text)] xl:hidden"
-            aria-label="Mở menu"
+            aria-label={open ? "Đóng menu" : "Mở menu"}
             aria-expanded={open}
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -138,7 +119,7 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <div className="border-t xl:hidden" style={{ background: "var(--surface)" }}>
+        <div className="max-h-[calc(100dvh-65px)] overflow-y-auto border-t xl:hidden" style={{ background: "var(--surface)" }}>
           <nav className="mx-auto grid max-w-[1400px] gap-0.5 px-3 py-2" aria-label="Điều hướng di động">
             {NAV.map((item) => {
               const Icon = item.icon;
@@ -146,11 +127,12 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
+              onClick={() => setOpen(false)}
                   className={cn(
                     "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm",
                     isActive(item.href) ? "font-semibold" : "text-[var(--muted)]",
                   )}
-                  style={isActive(item.href) ? { background: "var(--surface-2)" } : undefined}
+                  aria-current={isActive(item.href) ? "page" : undefined}
                 >
                   <Icon className="size-4" />
                   <span className="flex flex-col">

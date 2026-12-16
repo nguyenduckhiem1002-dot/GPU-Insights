@@ -1,0 +1,261 @@
+/* GPU studio. Native scroll timelines; unsupported browsers keep the static layout. */
+:root {
+  --mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --lime: #baf75d;
+  --fine: color-mix(in srgb, var(--text) 17%, transparent);
+}
+button:not(:disabled) { cursor: pointer; }
+.gi-header { isolation: isolate; }
+.gi-mark { background: url("/favicon.svg") center / contain no-repeat; width: 30px; height: 30px; }
+.gi-header a[aria-current] { color: var(--accent); font-weight: 700; }
+.gi-header nav { font-weight: 600; }
+.gi-header nav a:hover { background: var(--surface-2); }
+.gi-header nav a[aria-current] { background: var(--accent-soft); }
+.gi-header button:hover, .gi-header a:focus-visible { color: var(--accent); }
+
+.showcase {
+  position: relative;
+  overflow: clip;
+  background: radial-gradient(ellipse 44% 95% at 72% 38%, var(--accent-soft), transparent 95%);
+}
+.showcase::before, .board-small .board-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(to right, var(--fine) 1px, transparent 1px), linear-gradient(to bottom, var(--fine) 1px, transparent 1px);
+  background-position: center;
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 52% 72% at 73% 42%, #000 20%, transparent);
+  opacity: .46;
+}
+.showcase-grid {
+  display: grid;
+  grid-template-columns: 44% minmax(0,1fr);
+  align-items: center;
+  position: relative;
+  padding-top: clamp(30px,3.4vw,48px);
+}
+.showcase-info { position: relative; z-index: 2; padding: 12px 0 22px; }
+.instrument-label, .feature-specs dt, .market-band dt, .feature-quote > div, .feature-toggles span {
+  font: 500 11px/1.5 var(--mono);
+  letter-spacing: .085em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.instrument-label { display: flex; align-items: center; gap: 12px; color: var(--accent); }
+.instrument-label span { color: var(--muted); }
+.instrument-bars {
+  width: 23px;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 7px);
+  transform: skewX(-20deg);
+  margin-left: 2px;
+}
+.showcase h1 {
+  font-size: clamp(58px, 7.75vw, 106px);
+  letter-spacing: -.05em;
+  font-weight: 800;
+  line-height: 1.1;
+  margin: 10px 0 27px -.04em;
+}
+.showcase-info:has(+ [data-sku^="asus-"]) h1 { font-size: clamp(52px, 6.35vw, 87px); line-height: 1.34; }
+.feature-specs { display: flex; align-items: center; }
+.feature-specs div + div { padding-left: clamp(15px,2vw,30px); margin-left: clamp(15px,2vw,30px); border-left: 1px solid var(--fine); }
+.feature-specs dt { display: flex; align-items: center; gap: 7px; }
+.feature-specs svg { width: 15px; height: 15px; }
+.feature-specs dd { margin-top: 6px; font: 600 clamp(14px,1.25vw,18px)/1.3 var(--mono); letter-spacing: -.04em; }
+.feature-specs small { font: 500 .74em var(--mono); color: var(--muted); }
+.feature-quote { margin-top: clamp(24px,2.5vw,34px); }
+.feature-quote > div span { color: var(--text); }
+.feature-quote strong {
+  display: block;
+  margin: 4px 0;
+  color: var(--accent);
+  font-weight: 800;
+  font-size: clamp(26px,2.6vw,36px);
+  letter-spacing: -.04em;
+  line-height: 1.27;
+  font-variant-numeric: tabular-nums;
+}
+.feature-quote p { color: var(--muted); font-size: 12px; }
+.feature-quote p span { color: var(--warn); }
+.feature-actions { display: flex; gap: 12px; margin-top: 24px; }
+.gi-primary, .gi-secondary, .view-toggle {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  border-radius: 6px;
+  padding: 0 22px;
+  font-size: 14px;
+  font-weight: 750;
+  transition: transform .18s, background .18s, color .18s;
+}
+.gi-primary { color: #111607; background: var(--lime); }
+.gi-secondary { border: 1px solid var(--fine); background: var(--surface); }
+.gi-primary:hover { transform: translateY(-2px); background: #d1ff8b; }
+.gi-secondary:hover, .feature-arrows button:hover { background: var(--surface-2); color: var(--accent); }
+
+.board-viewer { min-width: 0; position: relative; }
+.board-stage { position: relative; isolation: isolate; aspect-ratio: 1.8; }
+.board-small .board-stage { overflow: clip; aspect-ratio: 1.35; background: var(--bg); border-radius: 6px; }
+.board-small .board-stage::before { mask-image: none; opacity: .28; }
+.board-dial, .board-dial::before, .board-dial::after, .board-dial span {
+  position: absolute;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.board-dial {
+  height: 105%;
+  top: 50%; left: 50%; translate: -50% -50%;
+  border: 1px solid var(--fine);
+}
+.board-dial::before { content: ""; inset: 6%; border: 1px dashed var(--fine); }
+.board-dial::after {
+  content: "";
+  inset: -3%;
+  background: repeating-conic-gradient(from 0deg, var(--fine) 0 .36deg, transparent .36deg 3deg);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 0);
+}
+.board-dial span { inset: -1px; border: 2px solid transparent; border-top-color: var(--accent); opacity: .7; rotate: 31deg; clip-path: inset(0 25% 50% 45%); }
+.board-sight {
+  --cross: linear-gradient(var(--muted) 0 0);
+  position: absolute; inset: 4% 2%;
+  background:
+    var(--cross) 0 6px / 13px 1px, var(--cross) 6px 0 / 1px 13px,
+    var(--cross) 100% 6px / 13px 1px, var(--cross) calc(100% - 6px) 0 / 1px 13px,
+    var(--cross) 0 calc(100% - 6px) / 13px 1px, var(--cross) 6px 100% / 1px 13px,
+    var(--cross) 100% calc(100% - 6px) / 13px 1px, var(--cross) calc(100% - 6px) 100% / 1px 13px;
+  background-repeat: no-repeat;
+  opacity: .65;
+}
+.board-stand, .board-photo { position: absolute; inset: 0; pointer-events: none; }
+.board-stand { perspective: 1000px; }
+.board-photo {
+  transform: rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
+  transition: transform .32s cubic-bezier(.2,.65,.25,1);
+  filter: drop-shadow(0 24px 13px rgb(0 0 0 / .35));
+}
+/* Match the photographic outlines without tinting, re-encoding or editing the retailer originals. */
+.board-photo img { position: absolute; top: 50%; left: 50%; translate: -50% -50%; height: auto; width: 102%; max-width: none; }
+[data-sku^="msi-"] .board-photo img { width: 82%; rotate: -8deg; }
+[data-sku^="sparkle-"] .board-photo img {
+  width: 91%;
+  clip-path: polygon(9.5% 48%,12% 47%,12% 43.6%,71% 21.9%,72% 21.7%,73% 22%,89.5% 35%,89% 45.4%,63.4% 55.9%,63.4% 57.2%,42.5% 65.8%,41.4% 65.3%,32% 69.3%,31.4% 70.4%,30.1% 71%,30.9% 75%,29.6% 73.9%,14% 56%,9.5% 49%);
+}
+[data-sku^="asus-"] .board-photo img { top: 67%; left: 52%; width: 185%; }
+.board-viewer figcaption { position: relative; color: var(--muted); font: 400 11px/1.6 var(--mono); text-align: center; margin-top: 18px; }
+.board-small figcaption { font-size: 10px; margin-top: 10px; }
+.view-toggle {
+  position: absolute; right: 5%; top: 4%; color: var(--text); background: var(--surface);
+  border: 1px solid var(--fine); font-size: 13px; min-height: 38px; padding-inline: 14px;
+}
+.view-toggle:hover { border-color: var(--accent); }
+.board-webgl, .board-webgl model-viewer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.board-status { display: flex; align-items: center; justify-content: center; gap: 8px; position: absolute; bottom: 6px; width: 100%; font-size: 11px; pointer-events: none; }
+.feature-nav { grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between; margin-top: 26px; min-height: 60px; border-top: 1px solid var(--border); }
+.feature-toggles, .feature-arrows { display: flex; align-items: stretch; }
+.feature-toggles { gap: clamp(16px,3.2vw,46px); }
+.feature-toggles button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  color: var(--muted); letter-spacing: -.015em; font-size: 14px; font-weight: 700; min-height: 60px;
+  border-bottom: 2px solid transparent; transition: border-color .2s, color .2s;
+}
+.feature-toggles button:hover, .feature-toggles button[aria-pressed=true] { color: var(--text); }
+.feature-toggles button[aria-pressed=true] { border-color: var(--accent); }
+.feature-toggles button[aria-pressed=true] span { color: var(--accent); }
+.feature-arrows { gap: 8px; }
+.feature-arrows button { display: grid; place-items: center; width: 38px; height: 36px; border: 1px solid var(--border); border-radius: 4px; }
+
+.market-band { background: var(--surface); border-block: 1px solid var(--border); }
+.market-band dl { padding-block: 22px; row-gap: 18px; }
+.market-band dl div + div { border-left: 1px solid var(--border); padding-left: clamp(18px,4vw,64px); }
+.market-band dt { margin-bottom: 4px; }
+.market-band dd { font: 600 26px/1.2 var(--mono); letter-spacing: -.04em; }
+.market-sections h2 { font-weight: 750; letter-spacing: -.035em; }
+.market-sections h2.text-2xl { font-size: clamp(23px,2vw,30px); }
+.market-charts .gi-card { min-width: 0; }
+.market-charts h3 { font-size: 15px; font-weight: 700; }
+.market-charts p { font-size: 12px; }
+.recharts-cartesian-axis-tick-value { font-family: var(--mono); }
+.gi-table th { font-family: var(--mono); }
+.gi-table thead { background: var(--surface-2); }
+
+@media (max-width: 970px) {
+  .showcase-grid { grid-template-columns: 49% minmax(0,1fr); }
+  .feature-specs dt { font-size: 10px; }
+  .feature-specs small, .feature-specs svg { display: none; }
+  .feature-actions a { padding-inline: 15px; }
+}
+@media (max-width: 767px) {
+  .showcase-grid { grid-template-columns: 100%; padding-top: 24px; }
+  .showcase::before { mask-image: radial-gradient(ellipse 80% 35% at center 37%, #000, transparent); }
+  .showcase { background: radial-gradient(ellipse 70% 42% at center 36%, var(--accent-soft), transparent); }
+  .showcase-info { display: contents; }
+  .instrument-label { font-size: 10px; gap: 8px; }
+  .showcase h1, .showcase-info:has(+ [data-sku^="asus-"]) h1 { font-size: clamp(44px,14.2vw,70px); line-height: 1.11; margin: 6px 0 0; }
+  .board-large { grid-row: 3; margin: 12px auto 18px; width: min(100%,480px); }
+  .board-viewer figcaption { margin: 10px auto 0; font-size: 9px; max-width: 94%; }
+  .board-photo { filter: drop-shadow(0 13px 9px rgb(0 0 0 / .32)); }
+  .feature-specs { justify-content: space-between; padding-block: 14px; border-block: 1px solid var(--border); }
+  .feature-specs div + div { padding-left: 6%; margin-left: 0; }
+  .feature-specs small { display: inline; }
+  .feature-quote { margin-top: 16px; }
+  .feature-quote p { font-size: 11px; }
+  .feature-actions { margin-top: 16px; }
+  .feature-actions a { flex: 1; padding-inline: 8px; gap: 7px; font-size: 13px; min-height: 44px; }
+  .feature-nav { margin-top: 20px; min-height: 48px; }
+  .feature-toggles { justify-content: space-between; width: 100%; gap: 4px; }
+  .feature-toggles button { font-size: 12px; gap: 4px; min-height: 48px; }
+  .feature-toggles span { font-size: 10px; }
+  .feature-toggles:has(svg) span { display: none; }
+  .feature-arrows { display: none; }
+  .market-band dl div:nth-child(3) { padding-left: 0; border-left: none; }
+  .market-band dt { font-size: 10px; }
+  .market-band dd { font-size: 22px; }
+  .market-band dl { padding-block: 18px; }
+}
+@media (max-width: 380px) {
+  .feature-toggles span, .feature-specs small { display: none; }
+  .instrument-label { letter-spacing: .02em; }
+}
+
+/* No event listeners, scroll capture or hidden content required. */
+@keyframes read-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes photo-lift { to { translate: 0 15%; rotate: 9deg; scale: .93; } }
+@keyframes dial-turn { to { rotate: -54deg; } }
+@keyframes enter-panel { from { opacity: .52; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
+@keyframes photo-in { from { opacity: .45; translate: 3% 5%; } }
+@media (prefers-reduced-motion: no-preference) {
+  .board-large .board-photo { animation: photo-in .48s ease-out; }
+  @supports (animation-timeline: view()) {
+    .gi-header::after {
+      content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--accent);
+      transform-origin: left; animation: read-progress linear both; animation-timeline: scroll(root);
+    }
+    .showcase { view-timeline-name: --studio; }
+    .board-large .board-stand, .board-large .board-dial {
+      animation: photo-lift linear both;
+      animation-timeline: --studio;
+      animation-range: exit 0% exit 100%;
+    }
+    .board-large .board-dial { animation-name: dial-turn; }
+    .market-sections h2, .market-sections .gi-card {
+      animation: enter-panel linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 38%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .board-photo { transform: none; }
+}
+html:not(.dark) .text-\[\#04110f\] { color: white; }

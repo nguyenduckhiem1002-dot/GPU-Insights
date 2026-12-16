@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Sparkles, Calculator, ExternalLink, ShieldCheck, Clock, Store, Info } from "lucide-react";
+import { ArrowLeft, Calculator, ExternalLink, ShieldCheck, Clock, Store, Info } from "lucide-react";
 import {
   getVariantBySlug, getListingsForVariant, getPriceHistory, getChipsetAggregate, getVariantsWithPrices, variantToForecast, getBenchmarksForVariant,
 } from "@/server/queries";
 import { Badge, Card } from "@/components/ui";
-import { fmtShortVnd, fmtVnd, fmtNum, fmtDate, fmtDateTime, timeAgo, BRAND_LABEL, SEGMENT_LABEL, CONDITION_LABEL, FRESHNESS_LABEL } from "@/lib/format";
+import { fmtShortVnd, fmtVnd, fmtDate, timeAgo, BRAND_LABEL, SEGMENT_LABEL, FRESHNESS_LABEL } from "@/lib/format";
+import { boardFor } from "@/server/boards";
+import { BoardViewer } from "@/components/board-viewer";
 import { GpuImage } from "@/components/gpu-image";
 import { DetailTabs } from "@/components/detail-tabs";
 import { PriceHistoryChart } from "@/components/price-history-chart";
@@ -42,7 +44,8 @@ export default async function GpuDetailPage({ params }: { params: Promise<{ slug
 
   const newListings = listings.filter((l) => l.condition === "new");
   const usedListings = listings.filter((l) => l.condition !== "new");
-  const cheapest = newListings.filter((l) => l.stockStatus !== "out_of_stock").sort((a, b) => (a.priceSale ?? 0) - (b.priceSale ?? 0))[0];
+  const cheapest = v.bestOffer;
+  const board = boardFor(slug);
   const image = v.imageUrl;
 
   return (
@@ -58,14 +61,16 @@ export default async function GpuDetailPage({ params }: { params: Promise<{ slug
       {/* Header */}
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         <Card className="flex flex-col p-4">
+          {board ? <BoardViewer key={board.key} board={board} /> : <>
           <div className="grid h-64 place-items-center rounded-xl p-4" style={{ background: "var(--surface-2)" }}>
             <GpuImage src={image} alt={v.name} className="max-h-56 w-full object-contain" width={480} height={240} />
           </div>
           {image ? (
             <p className="mt-2 text-center text-[11px]" style={{ color: "var(--muted)" }}>
-              Ảnh sản phẩm thật · nguồn: {v.imageSource ?? "nhà bán lẻ"}
+              Ảnh minh họa · nguồn: {v.imageSource ?? "nhà bán lẻ"}
             </p>
           ) : null}
+          </>}
           <div className="mt-4 space-y-2 text-[13px]">
             <Row label="Hãng" value={BRAND_LABEL[v.brand] ?? v.brand} />
             <Row label="Dòng" value={`${v.family} · ${v.series}`} />
@@ -102,7 +107,7 @@ export default async function GpuDetailPage({ params }: { params: Promise<{ slug
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             <Card className="p-4 sm:col-span-2">
               <div className="flex items-center justify-between">
-                <span className="text-[12px] uppercase tracking-wider" style={{ color: "var(--muted)" }}>Giá tham khảo (median · hàng mới)</span>
+                <span className="text-[12px] uppercase tracking-wider" style={{ color: "var(--muted)" }}>Giá trung vị · Hàng mới</span>
                 {v.newPrice ? (
                   <Badge tone={v.newPrice.freshness === "fresh" ? "ok" : "warn"}>
                     <Clock className="size-3" /> {FRESHNESS_LABEL[v.newPrice.freshness]} · {timeAgo(v.newPrice.computedAt)}
@@ -111,7 +116,7 @@ export default async function GpuDetailPage({ params }: { params: Promise<{ slug
               </div>
               {v.newPrice ? (
                 <>
-                  <div className="font-mono-num mt-1 text-4xl font-semibold tracking-tight">{fmtVnd(v.newPrice.medianPrice)}</div>
+                  <div className="font-mono-num mt-1 text-2xl sm:text-4xl font-semibold tracking-tight">{fmtVnd(v.newPrice.medianPrice)}</div>
                   <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[12px]" style={{ color: "var(--muted)" }}>
                     <span>Thấp nhất: <strong style={{ color: "var(--text)" }}>{fmtVnd(v.newPrice.minPrice)}</strong></span>
                     <span>Cao nhất: <strong style={{ color: "var(--text)" }}>{fmtVnd(v.newPrice.maxPrice)}</strong></span>
@@ -132,7 +137,7 @@ export default async function GpuDetailPage({ params }: { params: Promise<{ slug
               )}
               {cheapest ? (
                 <a href={cheapest.url} target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium text-[#04110f]" style={{ background: "var(--accent)" }}>
-                  <Store className="size-3.5" /> Mua tại {cheapest.retailerName} — {fmtShortVnd(cheapest.priceSale)} <ExternalLink className="size-3" />
+                  <Store className="size-3.5" /> Xem tại {cheapest.retailerName} · {fmtVnd(cheapest.price)} <ExternalLink className="size-3" />
                 </a>
               ) : null}
             </Card>

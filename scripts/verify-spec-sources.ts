@@ -17,7 +17,7 @@ async function fetchText(url: string): Promise<{ status: number; text: string }>
       const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30000) });
       if (res.status === 429) { await sleep(3000 * (attempt + 1)); continue; }
       // Follow redirects handled by fetch; for Wikipedia Template URLs the page may 404 → API fallback
-      let text = await res.text();
+      const text = await res.text();
       return { status: res.status, text };
     } catch {
       await sleep(1500);
