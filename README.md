@@ -15,3 +15,17 @@ npm run e2e          # Playwright e2e (cần server chạy)
 ```
 
 Cấu trúc: `src/app` (pages + API) · `src/components` · `src/lib` (logic thuần) · `src/server` (DB queries) · `src/db` (schema + seed) · `scripts` (collector) · `tests` · `data` (DB + snapshot JSON).
+
+### Cập nhật giá hằng ngày (Dot)
+
+Dot chạy `node --import tsx scripts/verify-daily-prices.ts` trên checkout hiện hành của `main`.
+Dùng `--preview --limit=8` để kiểm tra thử mà không tạo bản ghi công bố.
+Job kiểm tra luân phiên các URL sản phẩm đã có, tối đa 45 trang mỗi cửa hàng trong một lượt.
+Không thêm SKU mới hoặc xác nhận tồn kho từ trang danh mục. Trang bị chặn, thông tin không rõ
+hoặc giá kèm điều kiện không được làm mới. Chỉ công bố khi có ít nhất ba giá mua rời còn hàng.
+
+File `data/price-observations/YYYY-MM-DD.json` (ngày tại Việt Nam) là thay đổi duy nhất
+job phát hành lên `main`. Khi Vercel triển khai, các lần ghi nhận hợp lệ trong 365 ngày
+gần nhất được áp dụng lên bản sao SQLite riêng của phiên chạy, gắn đúng URL và phiên bản GPU.
+Dữ liệu giá quá 72 giờ không tính là giá hiện tại. Đối chiếu thời điểm job sau deploy qua
+`/api/stats` và xem độ phủ theo nguồn ở `/sources`.

@@ -131,3 +131,11 @@ describe("Giá hiển thị và lịch sử trên dữ liệu chưa backfill pri
     expect(q.getStats().variantsWithPrice).toBe(1);
   });
 });
+
+it("rejects explicit VRAM conflicts across prices, galleries and history", () => {
+  listing(1, 30_000_000);
+  db.exec("UPDATE listings SET raw_title='Gigabyte RTX 5070 WINDFORCE OC 16GD', image_url='/wrong.jpg'");
+  expect(q.getVariantById(1)).toMatchObject({ newPrice: null, bestOffer: null, imageUrl: null });
+  expect(q.getListingsForVariant(1)).toEqual([]);
+  expect(q.getPriceHistory(1, null)).toEqual([]);
+});

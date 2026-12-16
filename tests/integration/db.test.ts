@@ -112,6 +112,10 @@ describe("Database — schema & dữ liệu thực tế", () => {
     const r = db.prepare("SELECT status, listings_seen, listings_matched FROM collect_runs ORDER BY id DESC LIMIT 1").get() as { status: string; listings_seen: number; listings_matched: number } | undefined;
     expect(r).toBeDefined();
     expect(["success", "partial"]).toContain(r!.status);
-    expect(r!.listings_seen).toBeGreaterThan(100);
+    expect(r!.listings_seen).toBeGreaterThan(0);
+    expect(r!.listings_matched).toBeGreaterThan(0);
+    expect(r!.listings_matched).toBeLessThanOrEqual(r!.listings_seen);
+    const catalog = db.prepare("SELECT MAX(listings_seen) AS seen FROM collect_runs WHERE status = 'success'").get() as { seen: number };
+    expect(catalog.seen).toBeGreaterThan(100);
   });
 });

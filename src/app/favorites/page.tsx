@@ -2,7 +2,11 @@ import { getVariantsWithPrices } from "@/server/queries";
 import { FavoritesClient } from "@/components/favorites-client";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "GPU yêu thích" };
+export const metadata = {
+  title: "GPU yêu thích",
+  description: "Danh sách GPU bạn đã lưu trên thiết bị này.",
+  robots: { index: false, follow: true },
+};
 
 export default async function FavoritesPage() {
   const variants = getVariantsWithPrices();

@@ -1,9 +1,10 @@
+import { pageMetadata } from "@/server/seo";
 import { getVariantsWithPrices } from "@/server/queries";
 import { CompareClient } from "@/components/compare-client";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "So sánh GPU" };
+export const metadata = pageMetadata("/compare");
 
 export default async function ComparePage() {
   const variants = getVariantsWithPrices();

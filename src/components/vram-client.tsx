@@ -82,7 +82,7 @@ export function VramClient({ models, gpus }: { models: ModelRow[]; gpus: GpuLite
     <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6">
       <div className="mb-6">
         <Badge tone="accent"><Calculator className="size-3" /> Công cụ tính VRAM</Badge>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">GPU này chạy được AI nào?</h1>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Cần bao nhiêu VRAM để chạy LLM?</h1>
         <p className="mt-2 max-w-3xl text-[14px] leading-relaxed" style={{ color: "var(--muted)" }}>
           Ước tính VRAM cần thiết để chạy model LLM local: trọng số theo mức lượng tử, KV cache theo context/batch, và overhead runtime.
           Công thức được giải thích rõ bên dưới — đây là ước tính, không phải benchmark tốc độ.

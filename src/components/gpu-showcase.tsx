@@ -29,8 +29,8 @@ export function GpuShowcase({ items, catalog }: { items: Feature[]; catalog: str
     <section className="showcase" aria-label="GPU tiêu biểu" aria-roledescription="bộ sưu tập">
       <div className="showcase-grid mx-auto max-w-[1400px] px-4 sm:px-6">
         <div key={board.slug} className="showcase-info gi-enter" aria-live="polite" aria-atomic="true">
-          <div className="instrument-label"><span className="instrument-bars" /> GPU tiêu biểu <span>/</span> {BRAND_LABEL[gpu.brand]} {gpu.architecture}</div>
-          <h1>{gpu.chip.replace(/^Radeon /i, "")}</h1>
+          <h1 className="instrument-label"><span className="instrument-bars" /> Giá GPU Việt Nam <span>/</span> {BRAND_LABEL[gpu.brand]} {gpu.architecture}</h1>
+          <h2>{gpu.chip.replace(/^Radeon /i, "")}</h2>
           <dl className="feature-specs">
             <div><dt><MemoryStick /> VRAM</dt><dd>{gpu.vram} GB <small>{gpu.memory}</small></dd></div>
             <div><dt><Gauge /> Băng thông</dt><dd>{gpu.bandwidth ? fmtNum(gpu.bandwidth) + " GB/s" : "—"}</dd></div>

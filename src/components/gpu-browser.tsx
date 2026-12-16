@@ -12,6 +12,7 @@ import { GpuImage } from "@/components/gpu-image";
 import { useCompare, useFavorites } from "@/lib/client-store";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { PAGE_SIZE, catalogPage, catalogUrl } from "@/lib/catalog";
 
 export interface BrowserGpu {
   slug: string;
@@ -58,8 +59,6 @@ export interface BrowserGpu {
 type SortKey = "name" | "price" | "vram" | "ai" | "pricePerGb" | "bandwidth" | "tdp" | "launch";
 type SortDir = "asc" | "desc";
 
-const PAGE_SIZE = 24;
-
 const BRAND_TONE: Record<string, "ok" | "danger" | "info" | "neutral"> = { nvidia: "ok", amd: "danger", intel: "info" };
 
 export function GpuBrowser({ gpus }: { gpus: BrowserGpu[] }) {
@@ -67,7 +66,6 @@ export function GpuBrowser({ gpus }: { gpus: BrowserGpu[] }) {
   const searchParams = useSearchParams();
   const fav = useFavorites();
   const cmp = useCompare();
-  const firstRender = useRef(true);
 
   const [q, setQ] = useState(searchParams.get("q") ?? "");
   const [brands, setBrands] = useState<string[]>(searchParams.get("brand")?.split(",").filter(Boolean) ?? []);
@@ -82,7 +80,7 @@ export function GpuBrowser({ gpus }: { gpus: BrowserGpu[] }) {
   const [sort, setSort] = useState<SortKey>((searchParams.get("sort") as SortKey) || "price");
   const [dir, setDir] = useState<SortDir>((searchParams.get("dir") as SortDir) || "asc");
   const [view, setView] = useState<"grid" | "table">((searchParams.get("view") as "grid" | "table") || "grid");
-  const [page, setPage] = useState(Math.max(1, Number(searchParams.get("page")) || 1));
+  const page = catalogPage(searchParams.get("page"));
   const [showFilters, setShowFilters] = useState(false);
 
   const seriesOptions = useMemo(() => [...new Set(gpus.map((g) => g.series))].sort(), [gpus]);
@@ -118,12 +116,9 @@ export function GpuBrowser({ gpus }: { gpus: BrowserGpu[] }) {
   const curPage = Math.min(page, totalPages);
   const pageItems = filtered.slice((curPage - 1) * PAGE_SIZE, curPage * PAGE_SIZE);
 
-  // Sync URL
-  useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+  // Real page links work without JS. Only a filter change should reset the page;
+  // a direct visit to ?page=2 must keep the same results through hydration.
+  const filters = useMemo(() => {
     const p = new URLSearchParams();
     if (q) p.set("q", q);
     if (brands.length) p.set("brand", brands.join(","));
@@ -132,19 +127,19 @@ export function GpuBrowser({ gpus }: { gpus: BrowserGpu[] }) {
     if (vramMin) p.set("vramMin", String(vramMin));
     if (priceMin) p.set("priceMin", String(priceMin));
     if (priceMax) p.set("priceMax", String(priceMax));
-    if (!onlyPriced) p.set("priced", "0");
-    if (!onlyAvailable) p.set("stock", "0");
+    if (hasQuotes && !onlyPriced) p.set("priced", "0");
+    if (hasQuotes && !onlyAvailable) p.set("stock", "0");
     if (sort !== "price") p.set("sort", sort);
     if (dir !== "asc") p.set("dir", dir);
     if (view !== "grid") p.set("view", view);
-    if (curPage > 1) p.set("page", String(curPage));
-    const qs = p.toString();
-    router.replace(qs ? `/gpus?${qs}` : "/gpus", { scroll: false });
-  }, [q, brands, segments, series, vramMin, priceMin, priceMax, onlyPriced, onlyAvailable, sort, dir, view, curPage, router]);
-
+    return p.toString();
+  }, [q, brands, segments, series, vramMin, priceMin, priceMax, hasQuotes, onlyPriced, onlyAvailable, sort, dir, view]);
+  const previousFilters = useRef(filters);
   useEffect(() => {
-    setPage(1);
-  }, [q, brands, segments, series, vramMin, priceMin, priceMax, onlyPriced, onlyAvailable]);
+    if (previousFilters.current === filters) return;
+    previousFilters.current = filters;
+    router.replace(catalogUrl(1, filters), { scroll: false });
+  }, [filters, router]);
 
   const toggleArr = (arr: string[], set: (v: string[]) => void, val: string) => {
     set(arr.includes(val) ? arr.filter((x) => x !== val) : [...arr, val]);
@@ -152,7 +147,7 @@ export function GpuBrowser({ gpus }: { gpus: BrowserGpu[] }) {
 
   const reset = () => {
     setQ(""); setBrands([]); setSegments([]); setSeries([]); setVramMin(0); setPriceMin(0); setPriceMax(0);
-    setOnlyPriced(hasQuotes); setOnlyAvailable(hasQuotes); setSort("price"); setDir("asc"); setPage(1);
+    setOnlyPriced(hasQuotes); setOnlyAvailable(hasQuotes); setSort("price"); setDir("asc");
   };
 
   const activeFilterCount = (brands.length ? 1 : 0) + (segments.length ? 1 : 0) + (series.length ? 1 : 0) + (vramMin ? 1 : 0) + (priceMin ? 1 : 0) + (priceMax ? 1 : 0) + (!onlyPriced ? 1 : 0) + (!onlyAvailable ? 1 : 0);
@@ -422,24 +417,26 @@ export function GpuBrowser({ gpus }: { gpus: BrowserGpu[] }) {
 
       {/* Pagination */}
       {filtered.length > PAGE_SIZE ? (
-        <div className="mt-6 flex items-center justify-between gap-3">
+        <nav aria-label="Phân trang GPU" className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <span className="text-[13px]" style={{ color: "var(--muted)" }}>
             Trang {curPage} / {totalPages} · hiển thị {(curPage - 1) * PAGE_SIZE + 1}–{Math.min(curPage * PAGE_SIZE, filtered.length)} trong {filtered.length}
           </span>
-          <div className="flex items-center gap-1">
-            <Button size="sm" variant="outline" disabled={curPage <= 1} onClick={() => setPage(curPage - 1)}><ChevronLeft className="size-4" /> Trước</Button>
+          <div className="flex flex-wrap items-center gap-1">
+            {curPage > 1 && <Link href={catalogUrl(curPage - 1, filters)} prefetch={false} rel="prev" className="inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-[13px]"><ChevronLeft className="size-4" /> Trước</Link>}
             {getPageNums(curPage, totalPages).map((n, i) =>
               n === "…" ? (
                 <span key={`e${i}`} className="px-1 text-[13px]" style={{ color: "var(--muted)" }}>…</span>
               ) : (
-                <button key={n} type="button" onClick={() => setPage(n as number)} className={cn("size-8 rounded-lg border text-[13px]", curPage === n ? "font-semibold" : "text-[var(--muted)]")} style={curPage === n ? { background: "var(--accent-soft)", color: "var(--accent)", borderColor: "var(--accent)" } : undefined}>
+                <Link key={n} href={catalogUrl(n, filters)} prefetch={false} aria-current={curPage === n ? "page" : undefined}
+                  className={cn("grid size-8 place-items-center rounded-lg border text-[13px]", curPage === n ? "font-semibold" : "text-[var(--muted)]")}
+                  style={curPage === n ? { background: "var(--accent-soft)", color: "var(--accent)", borderColor: "var(--accent)" } : undefined}>
                   {n}
-                </button>
+                </Link>
               ),
             )}
-            <Button size="sm" variant="outline" disabled={curPage >= totalPages} onClick={() => setPage(curPage + 1)}>Sau <ChevronRight className="size-4" /></Button>
+            {curPage < totalPages && <Link href={catalogUrl(curPage + 1, filters)} prefetch={false} rel="next" className="inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-[13px]">Sau <ChevronRight className="size-4" /></Link>}
           </div>
-        </div>
+        </nav>
       ) : null}
 
       {/* Compare floating bar */}

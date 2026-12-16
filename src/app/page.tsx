@@ -1,3 +1,4 @@
+import { pageMetadata, jsonLd, siteName, absolute } from "@/server/seo";
 import Link from "next/link";
 import { ArrowRight, Database } from "lucide-react";
 import { boardFor, featuredSlugs } from "@/server/boards";
@@ -10,6 +11,8 @@ import { HomeCharts } from "@/components/home-charts";
 
 
 export const dynamic = "force-dynamic";
+
+export const metadata = pageMetadata("/");
 
 export default async function HomePage() {
   const stats = getStats();
@@ -44,6 +47,9 @@ export default async function HomePage() {
 
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
+        "@type": "WebSite", name: siteName, url: absolute("/"), inLanguage: "vi-VN",
+      }) }} />
       <GpuShowcase items={showcase} catalog={catalog} />
       <div className="market-band">
         <dl className="mx-auto grid max-w-[1400px] grid-cols-2 px-4 sm:px-6 md:grid-cols-4">

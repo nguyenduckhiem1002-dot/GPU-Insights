@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/server/seo";
 import Link from "next/link";
 import { Database, ExternalLink, ShieldCheck, Calculator, Info, CheckCircle2, AlertTriangle, XCircle, Layers, Store, Cpu, Sparkles } from "lucide-react";
 import { getStats, getRetailers, getLastCollectTime, getCoverageBySeries } from "@/server/queries";
@@ -5,10 +6,7 @@ import { Badge, Card } from "@/components/ui";
 import { fmtNum, fmtDateTime, BRAND_LABEL, SEGMENT_LABEL } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-export const metadata = {
-  title: "Nguồn dữ liệu & phương pháp đánh giá",
-  description: "Nguồn dữ liệu giá GPU, thông số kỹ thuật, phương pháp tính median, độ tin cậy, lịch sử giá và cách đánh giá AI.",
-};
+export const metadata = pageMetadata("/sources");
 
 const SPEC_SOURCES = [
   { name: "Wikipedia — List of Nvidia graphics processing units", url: "https://en.wikipedia.org/wiki/List_of_Nvidia_graphics_processing_units", covers: "GeForce GTX 16 / RTX 20 / 30 / 40 / 50, Quadro RTX, RTX A, RTX Ada, RTX PRO Blackwell, Data Center (T4, A100, H100, L40S…)" },
@@ -128,6 +126,8 @@ export default async function SourcesPage() {
               <li>• Collector dùng Playwright + Chrome có sẵn, chỉ GET trang công khai (danh mục, tìm kiếm); không đăng nhập, không vượt CAPTCHA.</li>
               <li>• Có delay 0.8–1.8s giữa các trang, retry tối đa 2 lần + timeout 45s mỗi lần; giới hạn số trang.</li>
               <li>• Cách ly nhà bán: một lỗi không dừng cả pipeline (kết quả ghi vào collect_runs).</li>
+              <li>• Dot kiểm tra lại các trang sản phẩm đã có trong danh mục mỗi ngày, luân phiên theo cửa hàng. Chỉ làm mới giá mua rời khi đúng bản card, thấy cùng mức giá trên trang và có trạng thái còn hàng rõ ràng.</li>
+              <li>• Nếu nguồn chặn truy cập hoặc không xác nhận được, giữ lần ghi nhận cũ (không làm mới ngày giá); quá 72 giờ giá không còn được tính là hiện tại.</li>
               <li>• Giá lưu dưới dạng số nguyên VND; URL sản phẩm và URL ảnh được lưu kèm nguồn.</li>
               <li>• Lần thu thập gần nhất: {fmtDateTime(lastCollect)}.</li>
             </ul>

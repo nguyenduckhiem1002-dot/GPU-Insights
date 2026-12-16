@@ -2,6 +2,8 @@ import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { applyDailyBatches, readDailyBatches } from "./daily-observations";
+import { advertisedVram } from "../lib/normalize";
 
 const DB_PATH = process.env.GPU_INSIGHTS_DB || path.resolve(process.cwd(), "data/gpu-insights.db");
 
@@ -67,10 +69,13 @@ export function getDb(): Database.Database {
   let db: Database.Database | null = null;
   try {
     db = new Database(filename);
+    db.function("matches_vram", { deterministic: true }, (title: string, gb: number) =>
+      Number(advertisedVram(title).every((value) => value === gb)));
     db.pragma("journal_mode = WAL");
     db.pragma("foreign_keys = ON");
     db.exec(schema);
     migrate(db);
+    if (!process.env.GPU_INSIGHTS_DB) applyDailyBatches(db, readDailyBatches(process.cwd()));
     _db = db;
     return db;
   } catch (error) {

@@ -1,11 +1,9 @@
+import { pageMetadata } from "@/server/seo";
 import { getVariantsWithPrices } from "@/server/queries";
 import { AiClient } from "@/components/ai-client";
 
 export const dynamic = "force-dynamic";
-export const metadata = {
-  title: "GPU dành cho AI — chạy LLM local, Stable Diffusion, FLUX",
-  description: "Đánh giá từng GPU cho nhu cầu AI: LLM local, Ollama, LM Studio, llama.cpp, ComfyUI, Stable Diffusion, FLUX, Whisper, fine-tune LoRA/QLoRA, PyTorch, AI Coding.",
-};
+export const metadata = pageMetadata("/ai");
 
 export default async function AiPage() {
   const variants = getVariantsWithPrices();

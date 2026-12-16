@@ -1,6 +1,8 @@
+import { cache } from "react";
+import { absolute, gpuMetadata, gpuName, gpuPath, jsonLd } from "@/server/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Calculator, ExternalLink, ShieldCheck, Clock, Store, Info } from "lucide-react";
+import { Calculator, ExternalLink, ShieldCheck, Clock, Store, Info } from "lucide-react";
 import {
   getVariantBySlug, getListingsForVariant, getPriceHistory, getChipsetAggregate, getVariantsWithPrices, variantToForecast, getBenchmarksForVariant,
 } from "@/server/queries";
@@ -15,19 +17,18 @@ import { FavoriteCompareButtons } from "@/components/favorite-compare-buttons";
 
 export const dynamic = "force-dynamic";
 
+const getGpu = cache(getVariantBySlug);
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const v = getVariantBySlug(slug);
+  const v = getGpu(slug);
   if (!v) return { title: "Không tìm thấy GPU" };
-  return {
-    title: `${v.name} — giá, thông số, khả năng AI`,
-    description: `${v.name}: ${v.vramGb}GB ${v.memoryType ?? ""}, ${v.memoryBandwidthGbs ? `${v.memoryBandwidthGbs} GB/s, ` : ""}điểm AI ${v.ai.score}/100. Giá tham khảo và nơi bán tại Việt Nam.`,
-  };
+  return gpuMetadata(v, boardFor(v.slug)?.poster ?? v.imageUrl);
 }
 
 export default async function GpuDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const v = getVariantBySlug(slug);
+  const v = getGpu(slug);
   if (!v) notFound();
 
   const listings = getListingsForVariant(v.id);
@@ -45,18 +46,26 @@ export default async function GpuDetailPage({ params }: { params: Promise<{ slug
   const newListings = listings.filter((l) => l.condition === "new");
   const usedListings = listings.filter((l) => l.condition !== "new");
   const cheapest = v.bestOffer;
-  const board = boardFor(slug);
+  const board = boardFor(v.slug);
   const image = v.imageUrl;
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">
-      <div className="mb-4 flex items-center gap-2 text-[13px]" style={{ color: "var(--muted)" }}>
-        <Link href="/gpus" className="inline-flex items-center gap-1 hover:text-[var(--text)]"><ArrowLeft className="size-3.5" /> Danh sách GPU</Link>
-        <span>/</span>
-        <span>{BRAND_LABEL[v.brand]}</span>
-        <span>/</span>
-        <span>{v.series}</span>
-      </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Trang chủ", item: absolute("/") },
+          { "@type": "ListItem", position: 2, name: "Danh sách GPU", item: absolute("/gpus") },
+          { "@type": "ListItem", position: 3, name: gpuName(v.name), item: absolute(gpuPath(v.slug)) },
+        ],
+      }) }} />
+      <nav aria-label="Đường dẫn" className="mb-4 flex flex-wrap items-center gap-2 text-[13px] text-[var(--muted)]">
+        <Link href="/" className="hover:text-[var(--text)]">Trang chủ</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/gpus" className="hover:text-[var(--text)]">Danh sách GPU</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{gpuName(v.name)}</span>
+      </nav>
 
       {/* Header */}
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
@@ -72,7 +81,7 @@ export default async function GpuDetailPage({ params }: { params: Promise<{ slug
           ) : null}
           </>}
           <div className="mt-4 space-y-2 text-[13px]">
-            <Row label="Hãng" value={BRAND_LABEL[v.brand] ?? v.brand} />
+            <Row label="Hãng GPU" value={BRAND_LABEL[v.brand] ?? v.brand} />
             <Row label="Dòng" value={`${v.family} · ${v.series}`} />
             <Row label="Phân khúc" value={SEGMENT_LABEL[v.segment] ?? v.segment} />
             <Row label="Kiến trúc" value={v.architecture ?? "Chưa có dữ liệu"} />
@@ -94,7 +103,7 @@ export default async function GpuDetailPage({ params }: { params: Promise<{ slug
                 <Badge tone="neutral">{v.series}</Badge>
                 {v.segment !== "gaming" ? <Badge tone="violet">{SEGMENT_LABEL[v.segment]}</Badge> : null}
               </div>
-              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{v.name}</h1>
+              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{gpuName(v.name)}</h1>
               <p className="mt-2 max-w-2xl text-[14px] leading-relaxed" style={{ color: "var(--muted)" }}>
                 {v.chipName} · {v.vramGb}GB {v.memoryType ?? ""} {v.memoryBandwidthGbs ? `· ${v.memoryBandwidthGbs} GB/s` : ""} {v.architecture ? `· ${v.architecture}` : ""}.
                 {v.variantNote ? ` ${v.variantNote}.` : ""}
@@ -135,6 +144,10 @@ export default async function GpuDetailPage({ params }: { params: Promise<{ slug
               ) : (
                 <div className="mt-2 text-2xl font-semibold" style={{ color: "var(--muted)" }}>Chưa có dữ liệu</div>
               )}
+              {newListings.length > 0 && <div className="mt-3 text-xs leading-relaxed text-[var(--muted)]">
+                Mỗi cửa hàng tính một giá mua rời thấp nhất, có thể khác bản card trong ảnh.
+                {" "}<a className="font-semibold text-[var(--accent)] hover:underline" href="#phien-ban">So sánh phiên bản và nơi bán ↓</a>
+              </div>}
               {cheapest ? (
                 <a href={cheapest.url} target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium text-[#04110f]" style={{ background: "var(--accent)" }}>
                   <Store className="size-3.5" /> Xem tại {cheapest.retailerName} · {fmtVnd(cheapest.price)} <ExternalLink className="size-3" />

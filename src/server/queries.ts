@@ -135,7 +135,7 @@ export function variantToForecast(v: VariantRow): ForecastResult {
 
 // Các bản RTX PRO 6000 Workstation 600 W không phải Max-Q 300 W. Không gán
 // lại mã trong lúc đọc: bỏ liên kết chưa xác minh khỏi cả giá, lịch sử và ảnh.
-const EXACT_EDITION = `(v.slug <> 'rtx-pro-6000-blackwell-max-q-workstation-edition-96gb'
+const EXACT_EDITION = `matches_vram(l.raw_title, v.vram_gb) = 1 AND (v.slug <> 'rtx-pro-6000-blackwell-max-q-workstation-edition-96gb'
   OR lower(replace(replace(l.raw_title, '-', ''), ' ', '')) LIKE '%maxq%')`;
 
 // Ngoại lệ kiểm chứng trên chính trang sản phẩm, chỉ áp dụng cho hai lượt đo

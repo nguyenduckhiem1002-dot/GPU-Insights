@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+export const metadata = { title: "Không tìm thấy trang" };
+
 export default function NotFound() {
   return (
     <div className="mx-auto flex max-w-[600px] flex-col items-center px-4 py-24 text-center">

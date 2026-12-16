@@ -198,14 +198,7 @@ export function parseGpuName(rawTitle: string): ParsedGpuName {
     }
   }
 
-  // VRAM: "8GB" / "16 GB" / "8G"
-  let vramGb: number | null = null;
-  const vm = tl.match(/(\d{1,2})\s?gb\b/);
-  if (vm) vramGb = parseInt(vm[1], 10);
-  if (vramGb === null) {
-    const vm2 = tl.match(/(\d{1,2})\s?g\b/);
-    if (vm2 && /(rtx|gtx|rx|arc|quadro|pro|tesla)/i.test(tl)) vramGb = parseInt(vm2[1], 10);
-  }
+  const vramGb = advertisedVram(original)[0] ?? null;
 
   let memoryType: string | null = null;
   const mt = tl.match(/\b(gddr\d?x?|hbm\d?e?)\b/);
@@ -239,4 +232,9 @@ export function normalizeKey(s: string): string {
 
 export function slugify(s: string): string {
   return normalizeKey(s).replace(/\s+/g, "-");
+}
+
+/** Gigabyte uses 16GD in part numbers. Never parse the "60" of RTX5060G as VRAM. */
+export function advertisedVram(title: string): number[] {
+  return [...title.matchAll(/(?:^|[^0-9])(\d{1,3})\s?G[BD]?(?![A-Z0-9]|\s*\/s\b)/gi)].map((m) => Number(m[1]));
 }

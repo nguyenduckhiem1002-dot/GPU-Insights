@@ -282,7 +282,7 @@ export function PricesClient({ variants, historyPoints, variantsWithPrice }: { v
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
                 <h3 className="text-sm font-semibold">So sánh giá giữa các nhà bán — {current?.name ?? "—"}</h3>
-                <p className="text-[11px]" style={{ color: "var(--muted)" }}>Giá hàng mới còn niêm yết của từng nhà bán (mỗi nhà bán 1 giá thấp nhất). Thanh màu emerald = giá thấp nhất; đỏ = cao hơn trung vị.</p>
+                <p className="text-[11px]" style={{ color: "var(--muted)" }}>Mỗi cửa hàng lấy một giá mua rời thấp nhất. Cùng GPU nhưng có thể khác hãng card, tản nhiệt hoặc bản OC.{" "}{current && <Link className="font-semibold text-[var(--accent)] hover:underline" href={`/gpus/${current.slug}#phien-ban`}>So sánh phiên bản và nơi bán →</Link>}</p>
               </div>
               {offers && offers.length > 0 ? (
                 <Badge tone="neutral">{offers.length} nhà bán · chênh {Math.round(((offers[offers.length - 1].price - minOfferPrice) / Math.max(1, minOfferPrice)) * 100)}%</Badge>

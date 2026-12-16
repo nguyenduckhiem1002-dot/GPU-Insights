@@ -7,6 +7,8 @@ import { Badge, Card, EmptyState, fmtShortVnd, fmtVnd, fmtNum, fmtDate, fmtDateT
 import { AI_TASK_LABELS } from "@/lib/ai";
 import { USAGE_LABELS, VERDICT_LABELS, HORIZON_LABELS, SCENARIO_LABELS, type UsageKey, type Horizon, type Verdict, type Scenario } from "@/lib/forecast";
 import { cn } from "@/lib/utils";
+import { BoardComparison } from "@/components/board-comparison";
+import type { ListingDetail } from "@/server/queries";
 import { GpuImage } from "@/components/gpu-image";
 
 interface TabGpu {
@@ -28,11 +30,7 @@ interface TabGpu {
   };
   forecast: { cells: Record<string, Record<string, Record<string, { verdict: string; reason: string }>>>; scenarios: Record<string, string>; assumptions: string[]; limitations: string[]; factors: { label: string; value: string }[] };
   history: { date: string; median: number; min: number; max: number; count: number }[];
-  listings: {
-    id: number; retailerName: string; retailerSlug: string; retailerWebsite: string; rawTitle: string; url: string; imageUrl: string | null;
-    priceSale: number | null; priceList: number | null; condition: string; stockStatus: string; warrantyMonths: number | null;
-    lastSeenAt: string; isCurrentOffer: boolean; priceUpdatedAt: string | null; verifiedAt: string | null; priceNote: string | null;
-  }[];
+  listings: ListingDetail[];
   newListings: TabGpu["listings"];
   usedListings: TabGpu["listings"];
   chipset: { variantId: number; variantName: string; vramGb: number; median: number | null; sampleCount: number }[];
@@ -70,6 +68,7 @@ export function DetailTabs({ gpu, historyChart }: { gpu: TabGpu; historyChart: R
 
   return (
     <div>
+      <BoardComparison key={gpu.slug} slug={gpu.slug} name={gpu.name} listings={gpu.newListings} />
       <div className="flex gap-1 overflow-x-auto border-b pb-px" role="tablist">
         {TABS.map((t) => {
           const Icon = t.icon;

@@ -1,17 +1,21 @@
-import { Suspense } from "react";
+import { catalogMetadata } from "@/server/seo";
+import { cache, Suspense } from "react";
 import { getVariantsWithPrices } from "@/server/queries";
 import { GpuBrowser, type BrowserGpu } from "@/components/gpu-browser";
 import { Skeleton } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Danh sách GPU — giá thị trường Việt Nam",
-  description: "Tra cứu toàn bộ GPU desktop đang được bán tại Việt Nam: lọc theo hãng, VRAM, phân khúc, khoảng giá; so sánh tối đa 4 GPU.",
-};
+const getCatalog = cache(getVariantsWithPrices);
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const variants = getCatalog();
+  const priced = variants.filter(v => v.newPrice && v.listingCount > 0);
+  return catalogMetadata(await searchParams, priced.length || variants.length);
+}
 
 export default async function GpusPage() {
-  const variants = getVariantsWithPrices();
+  const variants = getCatalog();
   const data: BrowserGpu[] = variants.map((v) => ({
     slug: v.slug,
     name: v.name,

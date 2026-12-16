@@ -1,11 +1,9 @@
+import { pageMetadata } from "@/server/seo";
 import { getVariantsWithPrices, getPriceHistory, getMarketHistory, getStats } from "@/server/queries";
 import { PricesClient } from "@/components/prices-client";
 
 export const dynamic = "force-dynamic";
-export const metadata = {
-  title: "Biến động giá GPU",
-  description: "Lịch sử giá GPU thực tế từ các nhà bán lẻ Việt Nam — chỉ lưu điểm đo thật, không có lịch sử giá giả.",
-};
+export const metadata = pageMetadata("/prices");
 
 export default async function PricesPage() {
   const variants = getVariantsWithPrices();

@@ -1,3 +1,4 @@
+import { siteUrl, siteName } from "@/server/seo";
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/jetbrains-mono";
@@ -9,12 +10,11 @@ import { ThemeScript } from "@/components/theme-script";
 import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
-  title: {
-    default: "GPU Insights — Giá & khả năng AI của card đồ họa tại Việt Nam",
-    template: "%s | GPU Insights",
-  },
-  description:
-    "Tra cứu, so sánh giá GPU thực tế tại các nhà bán lẻ Việt Nam; đánh giá khả năng chạy AI (LLM local, Stable Diffusion, FLUX), tính VRAM và tư vấn chọn card.",
+  metadataBase: new URL(siteUrl),
+  title: { default: siteName, template: `%s | ${siteName}` },
+  robots: process.env.VERCEL_ENV === "preview"
+    ? { index: false, follow: false }
+    : { googleBot: { "max-image-preview": "large" } },
   icons: {
     icon: "/favicon.svg",
   },

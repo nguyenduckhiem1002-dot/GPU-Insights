@@ -1,8 +1,9 @@
+import { pageMetadata } from "@/server/seo";
 import { getVariantsWithPrices } from "@/server/queries";
 import { AdvisorClient, type AdvisorCandidateClient } from "@/components/advisor-client";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Tư vấn mua GPU — tìm GPU phù hợp với bạn" };
+export const metadata = pageMetadata("/advisor");
 
 export default async function AdvisorPage() {
   const variants = getVariantsWithPrices();
