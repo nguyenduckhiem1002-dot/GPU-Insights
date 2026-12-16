@@ -18,6 +18,7 @@ const nextConfig = {
   },
   outputFileTracingIncludes: {
     "/*": ["./data/gpu-insights.db", "./src/db/schema.sql", "./data/price-observations/*.json"],
+    "/gpus/*": ["./public/models/*.glb", "./public/hardware/*.webp"],
   },
   serverExternalPackages: ["better-sqlite3"],
 };

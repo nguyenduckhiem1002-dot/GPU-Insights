@@ -1,0 +1,42 @@
+[
+  {
+    "name": "nvidia-rtx-3090-founders-edition-24g",
+    "author": "Kirigami",
+    "profile": "https://sketchfab.com/kirigami318",
+    "originalTitle": "Nvidia GeForce RTX 3090 Founder's Edition (Free)",
+    "canonicalUrl": "https://sketchfab.com/3d-models/nvidia-geforce-rtx-3090-founders-edition-free-9558cdaf901143369d8752b9491c41d2",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "verifiedAt": "2026-12-16",
+    "licenseEvidence": "https://api.sketchfab.com/v3/models/9558cdaf901143369d8752b9491c41d2",
+    "archiveUrl": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-040/9558cdaf901143369d8752b9491c41d2.glb",
+    "originalSha256": "b62eaf91659dbc6a6f9f162361b90d9537ca2ec8fbf13d2261691307ebb74249",
+    "changes": "Reoriented, approximately scaled to length; static pose; joined meshes, simplified geometry, quantized, converted textures to WebP and rendered a transparent preview. Community design, not manufacturer CAD.",
+    "glbSha256": "f85973f63968eb026c01792d3367f5d7040463ec9eb3186a86673061359cfb61",
+    "webpSha256": "114c7ba5b779606cdf0a53c67c7f1331aa5c1e5205198f9bedf7e4fb9241afde",
+    "byteLength": 920696,
+    "meshCount": 13,
+    "materialCount": 13,
+    "textureCount": 7,
+    "triangleCount": 28063
+  },
+  {
+    "name": "msi-rtx-3080-gaming-x-trio-10g",
+    "author": "M E U",
+    "profile": "https://sketchfab.com/meu9MM98",
+    "originalTitle": "MSI GeForce RTX 3080 Gaming X Trio | Now Free!",
+    "canonicalUrl": "https://sketchfab.com/3d-models/msi-geforce-rtx-3080-gaming-x-trio-now-free-e5356746dcec48f9868164bb9674ab9a",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "verifiedAt": "2026-12-16",
+    "licenseEvidence": "https://api.sketchfab.com/v3/models/e5356746dcec48f9868164bb9674ab9a",
+    "archiveUrl": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-117/e5356746dcec48f9868164bb9674ab9a.glb",
+    "originalSha256": "355c5eb040757f91d001a7029014d371d66fb7a3af04128deae1a7be0122f588",
+    "changes": "Reoriented, approximately scaled to length; static pose; joined meshes, simplified geometry, quantized, converted textures to WebP and rendered a transparent preview. Community design, not manufacturer CAD.",
+    "glbSha256": "9909228c8b81852df34307a9f1d45e3da9a61605f18801c420c24069f6c15aa5",
+    "webpSha256": "02cd385b072c9e0d581d451685435c9f1f8c2d0fbbcb5a30e119985a5d5e3a1c",
+    "byteLength": 997352,
+    "meshCount": 27,
+    "materialCount": 27,
+    "textureCount": 7,
+    "triangleCount": 33959
+  }
+]

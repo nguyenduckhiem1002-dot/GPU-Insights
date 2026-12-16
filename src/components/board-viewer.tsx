@@ -30,7 +30,7 @@ export function BoardViewer({ board, large = false }: { board: Board; large?: bo
       viewer.setAttribute("disable-pan", "");
       viewer.setAttribute("interaction-prompt", "none");
       viewer.setAttribute("shadow-intensity", "0.85");
-      viewer.setAttribute("camera-orbit", "20deg 72deg auto");
+      viewer.setAttribute("camera-orbit", board.orbit || "20deg 72deg auto");
       viewer.setAttribute("loading", "eager");
       viewer.addEventListener("error", fail);
       viewer.addEventListener("load", () => {
@@ -45,7 +45,7 @@ export function BoardViewer({ board, large = false }: { board: Board; large?: bo
       window.clearTimeout(timeout);
       el.replaceChildren();
     };
-  }, [active, board.model, board.sku]);
+  }, [active, board.model, board.orbit, board.sku]);
 
   return (
     <figure className={"board-viewer " + (large ? "board-large" : "board-small")} data-sku={board.key}>
@@ -84,8 +84,15 @@ export function BoardViewer({ board, large = false }: { board: Board; large?: bo
       </div>
       <figcaption>
         {mode === "failed" && <span role="alert">Không tải được mô hình, đang hiển thị ảnh. </span>}
-        {mode === "model" ? "Mô hình minh họa" : "Ảnh minh họa"}: {board.sku}
+        {mode === "model" ? "Mô hình 3D minh họa" : board.renderPoster ? "Ảnh kết xuất 3D" : "Ảnh minh họa"}: {board.sku}
         {" · "}<a className="hover:underline" href={board.link} target="_blank" rel="noopener noreferrer nofollow">{board.source} ↗</a>
+        {board.modelCredit && (
+          <span className="mt-1 block">
+            3D: <a className="underline" href={board.modelCredit.sourceUrl} target="_blank" rel="noopener noreferrer">{board.modelCredit.author}</a>
+            {" · "}<a className="underline" href={board.modelCredit.licenseUrl} target="_blank" rel="noopener noreferrer">{board.modelCredit.license}</a>
+            {" · "}{board.modelCredit.changes}
+          </span>
+        )}
       </figcaption>
     </figure>
   );

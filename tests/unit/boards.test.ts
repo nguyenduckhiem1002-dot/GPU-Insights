@@ -24,3 +24,16 @@ it("never invents a photo or model for an unknown variant, size or file path", (
     expect(boardFor(slug)).toBeNull();
   }
 });
+
+it("serves locally licensed GLBs for exact detail variants without assigning them to other VRAM sizes", () => {
+  for (const slug of ["rtx-3080-10gb", "rtx-3090-24gb"]) {
+    const board = boardFor(slug)!;
+    expect(board.model).toMatch(/^\/models\/.+\.glb$/);
+    expect(board.poster).toMatch(/^\/hardware\/.+\.webp$/);
+    expect(board.modelCredit?.license).toBe("CC BY 4.0");
+    expect(board.detailOnly).toBe(true);
+    expect(existsSync(join("public", board.poster))).toBe(true);
+  }
+  expect(boardFor("rtx-3080-12gb")).toBeNull();
+  expect(boardFor("rtx-3090-ti-24gb")).toBeNull();
+});

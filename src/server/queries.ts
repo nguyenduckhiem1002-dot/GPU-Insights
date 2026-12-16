@@ -297,6 +297,19 @@ export function getVariantsWithPrices(): VariantWithPrice[] {
   });
 }
 
+/** Histogram of actual current retail listings, NOT a time series. Last bin is open. */
+export function getOfferBins(variants: Pick<VariantRow, "id" | "brand">[]) {
+  const brands = new Map(variants.map((v) => [v.id, v.brand]));
+  const bins = new Map([...new Set(brands.values())].map((b) => [b, Array<number>(31).fill(0)]));
+  for (const row of getCurrentMarket().rows) {
+    if (row.isCurrentOffer && row.condition === "new" && row.priceSale) {
+      const counts = bins.get(brands.get(row.variantId) ?? "");
+      if (counts) counts[Math.min(30, Math.floor(row.priceSale / 2_000_000))]++;
+    }
+  }
+  return [...bins].map(([brand, bins]) => ({ brand, bins }));
+}
+
 export function getVariantBySlug(slug: string): VariantWithPrice | null {
   return getVariantsWithPrices().find((v) => v.slug === slug || v.chipSlug === slug) ?? null;
 }

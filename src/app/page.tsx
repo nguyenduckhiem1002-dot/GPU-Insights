@@ -2,10 +2,11 @@ import { pageMetadata, jsonLd, siteName, absolute } from "@/server/seo";
 import Link from "next/link";
 import { ArrowRight, Database } from "lucide-react";
 import { boardFor, featuredSlugs } from "@/server/boards";
-import { GpuShowcase } from "@/components/gpu-showcase";
-import { getStats, getVariantsWithPrices, getRetailers, getLastCollectTime } from "@/server/queries";
+import { MarketDashboard } from "@/components/market-dashboard";
+import { groupBoards } from "@/lib/board-offers";
+import { getStats, getVariantsWithPrices, getRetailers, getLastCollectTime, getListingsForVariant, getOfferBins } from "@/server/queries";
 import { Badge } from "@/components/ui";
-import { fmtShortVnd, fmtNum, fmtDateTime, BRAND_LABEL, SEGMENT_LABEL } from "@/lib/format";
+import { fmtShortVnd, fmtDateTime, BRAND_LABEL, SEGMENT_LABEL } from "@/lib/format";
 import { GpuCard } from "@/components/gpu-card";
 import { HomeCharts } from "@/components/home-charts";
 
@@ -35,12 +36,13 @@ export default async function HomePage() {
     const gpu = variants.find((v) => v.slug === slug);
     const board = boardFor(slug);
     if (!gpu || !board) return [];
+    const editions = groupBoards(slug, getListingsForVariant(gpu.id))
+      .filter((group) => group.ref && group.best?.priceSale)
+      .slice(0, 2)
+      .map((group) => ({ label: group.label, price: group.best!.priceSale!, retailer: group.best!.retailerName }));
     return [{
-      board, chip: gpu.chipName, brand: gpu.brand, architecture: gpu.architecture,
-      vram: gpu.vramGb, memory: gpu.memoryType, bandwidth: gpu.memoryBandwidthGbs, tdp: gpu.tdpW,
-      price: gpu.newPrice?.medianPrice ?? null, sources: gpu.newPrice?.sampleCount ?? 0,
-      freshness: gpu.newPrice?.freshness ?? "unknown",
-      observed: gpu.newPrice ? "Ghi nhận " + fmtDateTime(gpu.newPrice.computedAt) + " (VN)" : null,
+      board, chip: gpu.chipName, vram: gpu.vramGb, memory: gpu.memoryType, tdp: gpu.tdpW,
+      price: gpu.newPrice?.medianPrice ?? null, sources: gpu.newPrice?.sampleCount ?? 0, editions,
     }];
   }).sort((a, b) => Number(!!b.board.model) - Number(!!a.board.model));
   const catalog = priced.length ? "/gpus" : "/gpus?priced=0&stock=0";
@@ -50,15 +52,16 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
         "@type": "WebSite", name: siteName, url: absolute("/"), inLanguage: "vi-VN",
       }) }} />
-      <GpuShowcase items={showcase} catalog={catalog} />
-      <div className="market-band">
-        <dl className="mx-auto grid max-w-[1400px] grid-cols-2 px-4 sm:px-6 md:grid-cols-4">
-          <div><dt>Phiên bản GPU</dt><dd>{fmtNum(stats.variants)}</dd></div>
-          <div><dt>Có giá tham khảo</dt><dd>{fmtNum(priced.length)}</dd></div>
-          <div><dt>Từ 3 nguồn giá</dt><dd>{fmtNum(priced.filter((v) => (v.newPrice?.sampleCount ?? 0) >= 3).length)}</dd></div>
-          <div><dt>Điểm giá lịch sử</dt><dd>{fmtNum(stats.historyPoints)}</dd></div>
-        </dl>
-      </div>
+      <MarketDashboard
+        showcase={showcase}
+        prices={getOfferBins(variants)}
+        picks={priced.filter((v) => v.segment === "gaming" && v.newPrice!.sampleCount >= 2)
+          .sort((a, b) => b.newPrice!.sampleCount - a.newPrice!.sampleCount || b.listingCount - a.listingCount)
+          .slice(0, 4)
+          .map((v) => ({ slug: v.slug, name: v.name, price: v.newPrice!.medianPrice, sources: v.newPrice!.sampleCount }))}
+        coverage={stats.byBrand.map((b) => ({ brand: b.brand, count: b.withPrice })).sort((a, b) => b.count - a.count)}
+        summary={{ variants: stats.variants, priced: priced.length, retailers: stats.retailersActive, points: stats.historyPoints, date: fmtDateTime(lastCollect) }}
+      />
       <div className="market-sections mx-auto max-w-[1400px] px-4 py-10 sm:px-6">
         {!priced.length ? (
           <section className="gi-card mb-8 p-6">

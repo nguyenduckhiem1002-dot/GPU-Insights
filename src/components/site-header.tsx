@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
 
+  Search,
   Calculator,
   Heart,
   Cpu,
@@ -38,7 +39,7 @@ const NAV = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(false);
 
   useEffect(() => {
     setDark(document.documentElement.classList.contains("dark"));
@@ -47,6 +48,18 @@ export function SiteHeader() {
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        document.getElementById("open-navigation")?.focus();
+      }
+    };
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [open]);
 
   const toggleTheme = useCallback(() => {
     const el = document.documentElement;
@@ -64,63 +77,42 @@ export function SiteHeader() {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/"));
 
   return (
-    <header className="gi-header sticky top-0 z-50 border-b backdrop-blur-md" style={{ background: "color-mix(in oklab, var(--bg) 82%, transparent)" }}>
-      <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="GPU Insights trang chủ">
+    <header className="gi-header sticky top-0 z-50">
+      <div className="gi-topbar">
+        <Link href="/" className="gi-brand" aria-label="GPU Insights trang chủ">
           <span className="gi-mark" aria-hidden="true" />
-          <span className="text-[19px] font-extrabold tracking-[-0.055em]">GPU <span className="font-medium">Insights</span></span>
+          <span>GPU<span>Insights</span></span>
         </Link>
-
-        <nav className="mx-auto hidden items-center gap-2 xl:flex" aria-label="Điều hướng chính">
-          {NAV.slice(0, 7).map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setOpen(false)}
-              className={cn(
-                "rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",
-                isActive(item.href) ? "text-[var(--text)]" : "text-[var(--muted)] hover:text-[var(--text)]",
-              )}
-              aria-current={isActive(item.href) ? "page" : undefined}
-            >
-              {item.label}
+        <nav className="gi-shortcuts" aria-label="Điều hướng chính">
+          {NAV.slice(0, 4).map(({href, label, icon: Icon}) => (
+            <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} aria-label={label} title={label}>
+              <Icon size={17} strokeWidth={1.8} />
+              <span>{label === "GPU dành cho AI" ? "GPU AI" : label === "Danh sách GPU" ? "Danh mục" : label}</span>
             </Link>
           ))}
         </nav>
-
-        <div className="ml-auto flex items-center gap-1.5 xl:ml-0">
-          <Link className="hidden size-9 place-items-center text-[var(--muted)] hover:text-[var(--text)] xl:grid" href="/sources" title="Nguồn & phương pháp" aria-label="Nguồn và phương pháp"><Database size={17} /></Link>
-          <Link
-            href="/favorites"
-            className="relative grid size-8 place-items-center rounded-lg text-[var(--muted)] transition-colors hover:text-[var(--text)]"
-            aria-label="Danh sách yêu thích"
-          >
-            <Heart className="size-4" />
-          </Link>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="grid size-8 place-items-center rounded-lg text-[var(--muted)] transition-colors hover:text-[var(--text)]"
-            aria-label="Đổi chế độ sáng/tối"
-            title={dark ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối"}
-          >
-            {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+        <form action="/gpus" className="gi-lookup" role="search">
+          <button aria-label="Tìm trong danh mục" type="submit"><Search size={17} strokeWidth={1.9} /></button>
+          <input type="search" name="q" aria-label="Tìm GPU trên toàn bộ danh mục" placeholder="Tìm GPU, dòng card, kiến trúc…" maxLength={100} />
+          <input type="hidden" name="priced" value="0" />
+          <input type="hidden" name="stock" value="0" />
+        </form>
+        <div className="gi-utilities">
+          <Link href="/favorites" aria-label="Danh sách yêu thích" title="Yêu thích"><Heart size={17} /></Link>
+          <button type="button" onClick={toggleTheme} aria-label="Đổi chế độ sáng/tối"
+            title={dark ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối"}>
+            {dark ? <Sun size={17} /> : <Moon size={17} />}
           </button>
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            className="grid size-8 place-items-center rounded-lg text-[var(--muted)] transition-colors hover:text-[var(--text)] xl:hidden"
-            aria-label={open ? "Đóng menu" : "Mở menu"}
-            aria-expanded={open}
-          >
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          <button type="button" onClick={() => setOpen((v) => !v)} id="open-navigation"
+            aria-label={open ? "Đóng menu" : "Mở menu"} aria-expanded={open} aria-controls={open ? "gi-navigation" : undefined}>
+            {open ? <X size={20}/> : <Menu size={20}/>}
           </button>
         </div>
       </div>
 
       {open && (
-        <div className="max-h-[calc(100dvh-65px)] overflow-y-auto border-t xl:hidden" style={{ background: "var(--surface)" }}>
-          <nav className="mx-auto grid max-w-[1400px] gap-0.5 px-3 py-2" aria-label="Điều hướng di động">
+        <div id="gi-navigation" className="gi-menu max-h-[65dvh] overflow-y-auto" style={{ background: "var(--surface)" }}>
+          <nav className="mx-auto grid max-w-[1400px] gap-0.5 px-3 py-2" aria-label="Tất cả chức năng">
             {NAV.map((item) => {
               const Icon = item.icon;
               return (
