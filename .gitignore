@@ -1,0 +1,36 @@
+# dependencies
+node_modules/
+
+# next
+.next/
+out/
+
+# env & secrets
+.env
+.env.*
+!.env.example
+
+# logs & temp
+*.log
+logs-*.txt
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# test artifacts
+test-results/
+playwright-report/
+tests/e2e/screenshots/*.png
+!tests/e2e/screenshots/README.md
+
+# SQLite runtime sidecar files (chỉ commit db chính)
+data/*.db-wal
+data/*.db-shm
+data/backups/
+
+# HTML nguồn tải lại được bằng `npm run collect:catalog`
+data/raw/
+
+# scratch scripts (th? nghi?m, kh�ng ph?i m� s?n ph?m)
+scripts/_*.ts
+scripts/_*.mjs
+

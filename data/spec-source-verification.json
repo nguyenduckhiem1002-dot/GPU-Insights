@@ -1,0 +1,194 @@
+{
+ "checkedAt": "2026-12-16T06:24:02.913Z",
+ "checks": {
+  "rocmOfficialCount": 17,
+  "rocmCommunityCount": 22,
+  "rocmUnverifiedCount": 9,
+  "cudaOfficialCount": 92,
+  "oneapiOfficialCount": 6,
+  "rocmDocReachable": true,
+  "cudaDocReachable": true
+ },
+ "results": [
+  {
+   "url": "https://en.wikipedia.org/wiki/List_of_Nvidia_graphics_processing_units#geforce-gtx-16-series",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "",
+   "namesFound": 6,
+   "namesChecked": 6
+  },
+  {
+   "url": "https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html",
+   "kind": "framework",
+   "status": 200,
+   "ok": true,
+   "note": "",
+   "namesFound": 0,
+   "namesChecked": 20
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/List_of_Nvidia_graphics_processing_units#geforce-rtx-20-series",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "",
+   "namesFound": 8,
+   "namesChecked": 8
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/List_of_Nvidia_graphics_processing_units#geforce-rtx-30-series",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "",
+   "namesFound": 9,
+   "namesChecked": 9
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/List_of_Nvidia_graphics_processing_units#geforce-rtx-40-series",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "",
+   "namesFound": 10,
+   "namesChecked": 10
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/List_of_Nvidia_graphics_processing_units#geforce-rtx-50-series",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "",
+   "namesFound": 9,
+   "namesChecked": 9
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/List_of_Nvidia_graphics_processing_units#quadro-rtx-x000-tx00-tx000-series",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "",
+   "namesFound": 10,
+   "namesChecked": 10
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/List_of_Nvidia_graphics_processing_units#rtx-ax000-series",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "",
+   "namesFound": 8,
+   "namesChecked": 8
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/List_of_Nvidia_graphics_processing_units#rtx-ada-generation",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "",
+   "namesFound": 7,
+   "namesChecked": 7
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/List_of_Nvidia_graphics_processing_units#rtx-pro-blackwell-series",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "",
+   "namesFound": 7,
+   "namesChecked": 7
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/List_of_Nvidia_graphics_processing_units#tesla",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "",
+   "namesFound": 18,
+   "namesChecked": 18
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Template:AMD_Radeon_RX_5000",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "via Wikipedia API (Template namespace)",
+   "namesFound": 9,
+   "namesChecked": 9
+  },
+  {
+   "url": "https://rocm.docs.amd.com/projects/install-on-linux/en/latest/reference/system-requirements.html",
+   "kind": "framework",
+   "status": 200,
+   "ok": true,
+   "note": "",
+   "namesFound": 0,
+   "namesChecked": 20
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Template:AMD_Radeon_RX_6000",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "via Wikipedia API (Template namespace)",
+   "namesFound": 15,
+   "namesChecked": 15
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Template:AMD_Radeon_RX_7000",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "via Wikipedia API (Template namespace)",
+   "namesFound": 10,
+   "namesChecked": 10
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Template:AMD_Radeon_RX_9000",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "via Wikipedia API (Template namespace)",
+   "namesFound": 6,
+   "namesChecked": 6
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Template:AMD_Radeon_Pro_W7000",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "via Wikipedia API (Template namespace)",
+   "namesFound": 7,
+   "namesChecked": 7
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Intel_Arc",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "",
+   "namesFound": 5,
+   "namesChecked": 6
+  },
+  {
+   "url": "https://www.intel.com/content/www/us/en/developer/tools/oneapi/gpu-support.html",
+   "kind": "framework",
+   "status": 200,
+   "ok": true,
+   "note": "",
+   "namesFound": 0,
+   "namesChecked": 6
+  },
+  {
+   "url": "https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html",
+   "kind": "spec",
+   "status": 200,
+   "ok": true,
+   "note": "",
+   "namesFound": 1,
+   "namesChecked": 1
+  }
+ ]
+}

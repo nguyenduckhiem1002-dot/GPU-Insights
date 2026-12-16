@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f1f3f6;
+  --border: #e3e7ee;
+  --text: #0f172a;
+  --muted: #5b6472;
+  --accent: #0d9488;
+  --accent-2: #0891b2;
+  --accent-soft: #ccfbf1;
+  --warn: #b45309;
+  --danger: #dc2626;
+  --ok: #15803d;
+  --ring: rgba(13, 148, 136, 0.35);
+}
+
+.dark {
+  --bg: #0b0f14;
+  --surface: #11161d;
+  --surface-2: #171e28;
+  --border: #232c38;
+  --text: #e8eef6;
+  --muted: #94a3b8;
+  --accent: #2dd4bf;
+  --accent-2: #22d3ee;
+  --accent-soft: rgba(45, 212, 191, 0.12);
+  --warn: #f59e0b;
+  --danger: #f87171;
+  --ok: #4ade80;
+  --ring: rgba(45, 212, 191, 0.35);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  color-scheme: dark;
+}
+html:not(.dark) {
+  color-scheme: light;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: #04110f;
+}
+
+.font-mono-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Tinh tế: card surface */
+.gi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.gi-surface-2 {
+  background: var(--surface-2);
+}
+
+/* Scrollbar tinh gọn */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Animation tinh tế */
+@keyframes gi-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.gi-enter {
+  animation: gi-fade-up 0.35s ease-out both;
+}
+
+@keyframes gi-shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+.gi-skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 0%, var(--border) 50%, var(--surface-2) 100%);
+  background-size: 800px 100%;
+  animation: gi-shimmer 1.4s linear infinite;
+}
+
+/* Focus ring */
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Tooltip dạng <details> nhẹ */
+.gi-tip {
+  position: relative;
+  cursor: help;
+  border-bottom: 1px dashed var(--muted);
+}
+
+/* Table */
+.gi-table th {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Recharts legend text */
+.recharts-legend-item-text {
+  color: var(--muted) !important;
+  font-size: 12px;
+}
+.recharts-default-tooltip {
+  border-radius: 10px !important;
+}

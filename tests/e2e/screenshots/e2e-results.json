@@ -1,0 +1,565 @@
+{
+ "results": [
+  {
+   "page": "home",
+   "viewport": "1920x1080",
+   "status": 200,
+   "title": "GPU Insights — Giá & khả năng AI của card đồ họa tại Việt Nam",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "home",
+   "viewport": "1366x768",
+   "status": 200,
+   "title": "GPU Insights — Giá & khả năng AI của card đồ họa tại Việt Nam",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "home",
+   "viewport": "768x1024",
+   "status": 200,
+   "title": "GPU Insights — Giá & khả năng AI của card đồ họa tại Việt Nam",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "home",
+   "viewport": "390x844",
+   "status": 200,
+   "title": "GPU Insights — Giá & khả năng AI của card đồ họa tại Việt Nam",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "gpus",
+   "viewport": "1920x1080",
+   "status": 200,
+   "title": "Danh sách GPU — giá thị trường Việt Nam | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "gpus",
+   "viewport": "1366x768",
+   "status": 200,
+   "title": "Danh sách GPU — giá thị trường Việt Nam | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "gpus",
+   "viewport": "768x1024",
+   "status": 200,
+   "title": "Danh sách GPU — giá thị trường Việt Nam | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "gpus",
+   "viewport": "390x844",
+   "status": 200,
+   "title": "Danh sách GPU — giá thị trường Việt Nam | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "gpus-table",
+   "viewport": "1920x1080",
+   "status": 200,
+   "title": "Danh sách GPU — giá thị trường Việt Nam | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "gpus-table",
+   "viewport": "1366x768",
+   "status": 200,
+   "title": "Danh sách GPU — giá thị trường Việt Nam | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "gpus-table",
+   "viewport": "768x1024",
+   "status": 200,
+   "title": "Danh sách GPU — giá thị trường Việt Nam | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "gpus-table",
+   "viewport": "390x844",
+   "status": 200,
+   "title": "Danh sách GPU — giá thị trường Việt Nam | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "detail",
+   "viewport": "1920x1080",
+   "status": 200,
+   "title": "RTX 5060 8GB — giá, thông số, khả năng AI | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "detail",
+   "viewport": "1366x768",
+   "status": 200,
+   "title": "RTX 5060 8GB — giá, thông số, khả năng AI | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "detail",
+   "viewport": "768x1024",
+   "status": 200,
+   "title": "RTX 5060 8GB — giá, thông số, khả năng AI | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "detail",
+   "viewport": "390x844",
+   "status": 200,
+   "title": "RTX 5060 8GB — giá, thông số, khả năng AI | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "compare",
+   "viewport": "1920x1080",
+   "status": 200,
+   "title": "So sánh GPU | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "compare",
+   "viewport": "1366x768",
+   "status": 200,
+   "title": "So sánh GPU | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "compare",
+   "viewport": "768x1024",
+   "status": 200,
+   "title": "So sánh GPU | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "compare",
+   "viewport": "390x844",
+   "status": 200,
+   "title": "So sánh GPU | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "ai",
+   "viewport": "1920x1080",
+   "status": 200,
+   "title": "GPU dành cho AI — chạy LLM local, Stable Diffusion, FLUX | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "ai",
+   "viewport": "1366x768",
+   "status": 200,
+   "title": "GPU dành cho AI — chạy LLM local, Stable Diffusion, FLUX | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "ai",
+   "viewport": "768x1024",
+   "status": 200,
+   "title": "GPU dành cho AI — chạy LLM local, Stable Diffusion, FLUX | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "ai",
+   "viewport": "390x844",
+   "status": 200,
+   "title": "GPU dành cho AI — chạy LLM local, Stable Diffusion, FLUX | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "vram",
+   "viewport": "1920x1080",
+   "status": 200,
+   "title": "Công cụ tính VRAM — GPU này chạy được AI nào? | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "vram",
+   "viewport": "1366x768",
+   "status": 200,
+   "title": "Công cụ tính VRAM — GPU này chạy được AI nào? | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "vram",
+   "viewport": "768x1024",
+   "status": 200,
+   "title": "Công cụ tính VRAM — GPU này chạy được AI nào? | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "vram",
+   "viewport": "390x844",
+   "status": 200,
+   "title": "Công cụ tính VRAM — GPU này chạy được AI nào? | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "prices",
+   "viewport": "1920x1080",
+   "status": 200,
+   "title": "Biến động giá GPU | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "prices",
+   "viewport": "1366x768",
+   "status": 200,
+   "title": "Biến động giá GPU | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "prices",
+   "viewport": "768x1024",
+   "status": 200,
+   "title": "Biến động giá GPU | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "prices",
+   "viewport": "390x844",
+   "status": 200,
+   "title": "Biến động giá GPU | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "advisor",
+   "viewport": "1920x1080",
+   "status": 200,
+   "title": "Tư vấn mua GPU — tìm GPU phù hợp với bạn | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "advisor",
+   "viewport": "1366x768",
+   "status": 200,
+   "title": "Tư vấn mua GPU — tìm GPU phù hợp với bạn | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "advisor",
+   "viewport": "768x1024",
+   "status": 200,
+   "title": "Tư vấn mua GPU — tìm GPU phù hợp với bạn | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "advisor",
+   "viewport": "390x844",
+   "status": 200,
+   "title": "Tư vấn mua GPU — tìm GPU phù hợp với bạn | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "favorites",
+   "viewport": "1920x1080",
+   "status": 200,
+   "title": "GPU yêu thích | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "favorites",
+   "viewport": "1366x768",
+   "status": 200,
+   "title": "GPU yêu thích | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "favorites",
+   "viewport": "768x1024",
+   "status": 200,
+   "title": "GPU yêu thích | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "favorites",
+   "viewport": "390x844",
+   "status": 200,
+   "title": "GPU yêu thích | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "sources",
+   "viewport": "1920x1080",
+   "status": 200,
+   "title": "Nguồn dữ liệu & phương pháp đánh giá | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "sources",
+   "viewport": "1366x768",
+   "status": 200,
+   "title": "Nguồn dữ liệu & phương pháp đánh giá | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "sources",
+   "viewport": "768x1024",
+   "status": 200,
+   "title": "Nguồn dữ liệu & phương pháp đánh giá | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  },
+  {
+   "page": "sources",
+   "viewport": "390x844",
+   "status": 200,
+   "title": "Nguồn dữ liệu & phương pháp đánh giá | GPU Insights",
+   "consoleErrors": [],
+   "pageErrors": [],
+   "badResponses": [],
+   "hOverflow": 0,
+   "ok": true
+  }
+ ],
+ "interactions": [
+  {
+   "name": "gpus search syncs URL",
+   "ok": true,
+   "detail": "http://localhost:3000/gpus?q=5060"
+  },
+  {
+   "name": "gpus search returns results",
+   "ok": true,
+   "detail": "cards=3"
+  },
+  {
+   "name": "gpus table view renders",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "compare floating bar appears",
+   "ok": true,
+   "detail": "bar=1 ls=[\"rtx-5060-8gb\"] url=http://localhost:3000/gpus?q=5060&view=table"
+  },
+  {
+   "name": "compare page loads from bar",
+   "ok": true,
+   "detail": "http://localhost:3000/compare?gpus=rtx-5060-8gb"
+  },
+  {
+   "name": "favorite stored in localStorage",
+   "ok": true,
+   "detail": "[\"radeon-rx-6500-xt-4gb\"]"
+  },
+  {
+   "name": "vram calculator shows breakdown",
+   "ok": true,
+   "detail": "VRAM cho trọng số"
+  },
+  {
+   "name": "vram quant switch updates",
+   "ok": true,
+   "detail": "VRAM cho trọng số"
+  },
+  {
+   "name": "advisor returns picks",
+   "ok": true,
+   "detail": "pickLabels=2"
+  },
+  {
+   "name": "detail AI tab works",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "detail forecast tab works",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "detail listings tab works",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "prices retailer comparison chart",
+   "ok": true,
+   "detail": "title=1 badge=1"
+  },
+  {
+   "name": "sources coverage report",
+   "ok": true,
+   "detail": "series=1 nodata=1"
+  },
+  {
+   "name": "theme toggle to light",
+   "ok": true,
+   "detail": "{\"dark\":false,\"stored\":\"light\"}"
+  }
+ ]
+}
