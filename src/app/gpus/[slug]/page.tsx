@@ -10,6 +10,7 @@ import { Badge, Card } from "@/components/ui";
 import { fmtShortVnd, fmtVnd, fmtDate, timeAgo, BRAND_LABEL, SEGMENT_LABEL, FRESHNESS_LABEL } from "@/lib/format";
 import { boardFor } from "@/server/boards";
 import { BoardViewer } from "@/components/board-viewer";
+import { GpuBuyingGuide } from "@/components/gpu-buying-guide";
 import { GpuImage } from "@/components/gpu-image";
 import { DetailTabs } from "@/components/detail-tabs";
 import { PriceHistoryChart } from "@/components/price-history-chart";
@@ -181,6 +182,8 @@ export default async function GpuDetailPage({ params }: { params: Promise<{ slug
           ) : null}
         </div>
       </div>
+
+      <GpuBuyingGuide gpu={v} listings={newListings} history={history} />
 
       {/* Tabs: specs / AI / forecast / listings / history */}
       <div className="mt-8">
