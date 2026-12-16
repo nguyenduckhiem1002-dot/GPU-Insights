@@ -14,6 +14,9 @@ const nextConfig = {
       { protocol: "https", hostname: "cdn.hstatic.net" },
     ],
   },
+  outputFileTracingIncludes: {
+    "/*": ["./data/gpu-insights.db", "./src/db/schema.sql"],
+  },
   serverExternalPackages: ["better-sqlite3"],
 };
 export default nextConfig;
