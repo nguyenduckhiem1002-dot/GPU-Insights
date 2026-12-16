@@ -63,6 +63,9 @@ export default async function HomePage() {
         summary={{ variants: stats.variants, priced: priced.length, retailers: stats.retailersActive, points: stats.historyPoints, date: fmtDateTime(lastCollect) }}
       />
       <div className="market-sections mx-auto max-w-[1400px] px-4 py-10 sm:px-6">
+        <Link href="/so-sanh" className="gi-card mb-8 flex items-center justify-between gap-4 p-4 font-semibold hover:border-[var(--accent)]">
+          <span>Đang cân nhắc hai GPU? Xem hướng dẫn so sánh theo từng cặp.</span><ArrowRight className="size-5 shrink-0 text-[var(--accent)]" />
+        </Link>
         {!priced.length ? (
           <section className="gi-card mb-8 p-6">
             <h2>Chưa có giá mới trong 72 giờ qua</h2>

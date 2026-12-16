@@ -1,3 +1,4 @@
+import { gpuMatchups } from "@/lib/gpu-matchup-guides";
 import { cache } from "react";
 import { absolute, gpuMetadata, gpuName, gpuPath, jsonLd } from "@/server/seo";
 import { notFound } from "next/navigation";
@@ -49,6 +50,7 @@ export default async function GpuDetailPage({ params }: { params: Promise<{ slug
   const cheapest = v.bestOffer;
   const board = boardFor(v.slug);
   const image = v.imageUrl;
+  const pairedGuides = gpuMatchups.filter(g => g.gpuSlugs.some(slug => slug === v.slug));
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">
@@ -206,6 +208,13 @@ export default async function GpuDetailPage({ params }: { params: Promise<{ slug
         />
       </div>
 
+      {pairedGuides.length > 0 && <section className="mt-8" aria-labelledby="pair-guides">
+        <h2 id="pair-guides" className="mb-3 text-lg font-semibold">So sánh {gpuName(v.name)} với lựa chọn khác</h2>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {pairedGuides.map(g => <Link key={g.slug} href={"/so-sanh/" + g.slug}
+            className="gi-card px-4 py-3 text-sm font-semibold text-[var(--accent)] hover:underline">{g.title}</Link>)}
+        </div>
+      </section>}
       {/* Same chip / similar */}
       {(sameFamily.length > 0 || similar.length > 0) ? (
         <div className="mt-10 grid gap-8 lg:grid-cols-2">

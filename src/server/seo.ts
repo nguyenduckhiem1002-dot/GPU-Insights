@@ -22,6 +22,10 @@ export const publicPages = {
     "Lịch sử và biến động giá GPU tại Việt Nam",
     "Xem biểu đồ giá card đồ họa theo thời gian, mức giá thấp nhất, cao nhất và số nguồn bán lẻ ghi nhận cho từng GPU.",
   ],
+  "/so-sanh": [
+    "So sánh từng cặp card đồ họa và giá GPU tại Việt Nam",
+    "Xem các cặp GPU thường được cân nhắc cùng nhau. Đối chiếu giá mua rời, VRAM, bộ nguồn và chọn theo nhu cầu thay vì chỉ nhìn tên card.",
+  ],
   "/compare": [
     "So sánh GPU theo giá, VRAM và thông số kỹ thuật",
     "Đặt tối đa 4 GPU cạnh nhau để so sánh giá tham khảo, băng thông bộ nhớ, mức tiêu thụ điện và khả năng chạy AI.",
@@ -44,7 +48,7 @@ export const publicPages = {
   ],
 } as const;
 
-function metadata(path: string, title: string, description: string, photo?: string | null): Metadata {
+export function metadata(path: string, title: string, description: string, photo?: string | null): Metadata {
   const url = absolute(path);
   const image = photo?.startsWith("https://")
     ? { url: photo, alt: title }

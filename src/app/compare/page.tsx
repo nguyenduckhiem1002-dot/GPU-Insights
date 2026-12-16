@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { pageMetadata } from "@/server/seo";
 import { getVariantsWithPrices } from "@/server/queries";
 import { CompareClient } from "@/components/compare-client";
@@ -23,5 +24,10 @@ export default async function ComparePage() {
     sampleCount: v.newPrice?.sampleCount ?? 0, pricePerGb: v.pricePerGb, freshness: v.newPrice?.freshness ?? "unknown",
     imageUrl: v.imageUrl, listingCount: v.listingCount,
   }));
-  return <CompareClient gpus={data} />;
+  return <>
+    <div className="mx-auto mt-5 max-w-[1400px] px-4 sm:px-6">
+      <Link href="/so-sanh" className="inline-flex text-sm font-semibold text-[var(--accent)] hover:underline">Đọc hướng dẫn chọn giữa từng cặp GPU →</Link>
+    </div>
+    <CompareClient gpus={data} />
+  </>;
 }

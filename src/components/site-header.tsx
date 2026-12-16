@@ -32,6 +32,7 @@ const NAV = [
   { href: "/vram", label: "Tính VRAM", icon: Calculator, desc: "GPU này chạy được AI nào?" },
   { href: "/prices", label: "Biến động giá", icon: LineChart, desc: "Lịch sử giá thực tế" },
   { href: "/advisor", label: "Tư vấn mua", icon: Wand2, desc: "Tìm GPU phù hợp" },
+  { href: "/so-sanh", label: "Hướng dẫn so GPU", icon: Scale, desc: "Giá và lời khuyên cho từng cặp card" },
   { href: "/favorites", label: "Yêu thích", icon: Heart, desc: "Danh sách đã lưu" },
   { href: "/sources", label: "Nguồn & phương pháp", icon: Database, desc: "Minh bạch dữ liệu" },
 ];
